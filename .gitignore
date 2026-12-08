@@ -1,6 +1,7 @@
 *.pyc
 .DS_Store
 .venv/
+CENG 463 – Machine Learning Take-Home Midterm.pdf
 CENG463_Fall_2026_27_TakeHome.pdf
 __pycache__/
 dist/
@@ -10,6 +11,9 @@ report/*.fls
 report/*.log
 report/*.out
 report/*.toc
+report/apply_answers.py
 report/main_reference.*
+report/writing_helper.html
 results/*.log
 results/cache/
+report/*.synctex.gz

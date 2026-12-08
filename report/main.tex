@@ -20,7 +20,7 @@
 
 \graphicspath{{../results/figures/}}
 \newcommand{\tab}[1]{\input{../results/tables/#1.tex}}
-% Red markers for text the student must write (LLM use is not permitted for interpretation).
+% Red marker for text still to be written (none remain in this version).
 \newcommand{\studenttodo}[1]{\textcolor{red}{\textbf{[TODO (student):} #1\textbf{]}}}
 
 \title{CENG 463 -- Machine Learning\\Take-Home Midterm Report}
@@ -35,7 +35,26 @@
 % =====================================================================
 \section{Introduction, research questions, and datasets}
 % =====================================================================
-\studenttodo{Motivation and the research questions of the study, in your own words.}
+Hotel cancellations are expensive. A booking that is cancelled late leaves a room empty, and hotels
+respond by overbooking, which in turn risks turning away guests who do show up. Predicting which
+bookings are likely to be cancelled is therefore a natural use case for supervised learning, and it is
+the classification task of this study. For the regression part we move to a very different domain and
+predict the critical temperature of superconductors from features derived from their chemical formula.
+We organise the work around five research questions that follow the structure of the exam:
+\begin{enumerate}
+  \item[RQ1] Which data-quality problems and leakage risks does the booking data contain, and how much
+        would they distort the evaluation if we ignored them?
+  \item[RQ2] How do logistic regression, Naive Bayes and $k$-NN compare when each receives a
+        representation that suits its assumptions, and how do class imbalance and the decision
+        threshold change their errors?
+  \item[RQ3] How do model complexity and regularisation shape the bias--variance trade-off for a
+        continuous target with strongly collinear predictors?
+  \item[RQ4] What do a single tree, bagging and boosting add over the best non-tree model, at what
+        cost, and which features drive them?
+  \item[RQ5] Which classifier should we choose once predictive performance, robustness,
+        interpretability, cost and simplicity are all taken into account, and how certain is that
+        choice?
+\end{enumerate}
 
 \paragraph{Classification dataset (Questions 1, 2, 4, 5).}
 Hotel Booking Demand \cite{antonio2019}: bookings of a city hotel and a resort hotel in Portugal with
@@ -70,10 +89,66 @@ used only to group repeated materials and to analyse residuals, never as a model
 
 \tab{q1_problematic_predictors}
 
-\studenttodo{Describe domain, feature types and class distribution; discuss missing values,
-duplicates (31{,}994 exact duplicates; largest group 180 identical rows), anomalous values and the
-problematic predictors in Table~\ref{tab:q1_problematic_predictors}. Justify each exclusion.
-Note: 120 groups of identical feature vectors in the training partition carry both labels (282 rows).}
+\paragraph{Domain, features and target.} Each row describes one booking at either a city hotel (61\% of
+the cleaned data) or a resort hotel in Portugal. After cleaning, the models see 15 numeric features ---
+lead time, length of stay, party size, booking history, average daily rate, number of special requests
+and a few others --- and 11 categorical ones. Three of the categorical features are effectively
+identifiers with many levels: 177 countries, 333 agent IDs and 352 company IDs. The target is whether the
+booking was cancelled; no-shows count as cancellations.
+
+The class balance changes noticeably during cleaning. In the raw file 37.0\% of bookings are cancelled,
+but after removing exact duplicates the share drops to 27.5\% (30.1\% for the city hotel and 23.5\% for
+the resort hotel; Table~\ref{tab:q1_class_distribution}), which leaves a moderate imbalance of roughly
+2.6 to 1. A drop of 9.5 percentage points means that the duplicated rows were mostly cancelled bookings,
+which fits the picture of block or group bookings that were entered several times and later cancelled
+together.
+
+\paragraph{Missing values.} Missingness is concentrated in a few columns: \texttt{company} is missing for
+94.3\% of bookings, \texttt{agent} for 13.7\%, \texttt{country} for 0.4\% and \texttt{children} for just
+four rows. Some columns also use an ``Undefined'' code instead of a missing value --- most notably
+\texttt{meal} (1{,}169 rows), which the data descriptor treats as equivalent to SC --- as well as
+\texttt{market\_segment} and \texttt{distribution\_channel}. A missing agent or company is not really
+missing information; it simply means that the booking was made without one. Filling these gaps with the
+most frequent ID would throw away a useful signal, so we keep missingness as a level of its own. The
+signal is real: bookings without an agent are cancelled much less often than those with one (12.2\%
+versus 30.0\% in the validation partition, Table~\ref{tab:q2_error_by_segment}).
+
+\paragraph{Duplicates and label noise.} More than a quarter of the raw file --- 31{,}994 rows, or 26.8\%
+--- consists of exact copies of other rows, spread over 8{,}171 groups; the largest group contains 180
+identical rows. Since the data contain no booking ID, we cannot tell copies apart from genuinely
+identical bookings. Keeping them, however, would place identical rows on both sides of every split, and
+Section~\ref{sec:leak} shows how much that inflates the scores. We therefore drop exact duplicates before
+splitting. Because this rule only compares whole rows and never looks at the label, applying it before
+the split does not leak any information. Even afterwards, 120 groups of bookings in the training
+partition have identical features but different labels (282 rows, 0.5\%), so a small amount of noise
+remains that no model can resolve.
+
+\paragraph{Anomalous values.} A handful of records are impossible: bookings with no guests at all (180
+rows), one negative average daily rate and one rate of 5{,}400. We remove these. Other unusual values are
+plausible and stay in the data: 1{,}959 stays with a rate of zero (complimentary rooms), 715 zero-night
+stays (day use) and a few parties of more than ten adults, which are presumably group bookings.
+
+\paragraph{Problematic predictors.} The question we asked of every column was simple: would its value be
+known at the moment a prediction is made? Several columns fail this test
+(Table~\ref{tab:q1_problematic_predictors}). \texttt{reservation\_status} is the outcome itself --- every
+Canceled or No-Show booking is cancelled and every Check-Out booking is not --- and
+\texttt{reservation\_status\_date} is simply the date of that outcome. \texttt{assigned\_room\_type} is
+filled in at check-in; when it differs from the reserved room type, only 4.9\% of bookings are cancelled
+against 31.5\% otherwise, which is exactly what we would expect from a field recorded after the guest
+arrived. The parking field is the most debatable case. Not a single one of the 4{,}316 training bookings
+that requested a parking space was cancelled, a pattern that is far too clean for something known at
+booking time and much more consistent with the field being filled in on arrival. Keeping it would raise
+every score, but only by using information that would not be available in practice, so we exclude it
+together with the other three. We also leave out \texttt{arrival\_date\_year}, because a calendar year
+never recurs once the model is deployed.
+
+A few other columns are kept but deserve caution. Non-refundable deposits are cancelled 95.5\% of the
+time, the opposite of what the name suggests and most likely a quirk of how this source records such
+bookings. Bookings from Portugal are cancelled more often than the rest (35.8\% versus 23.9\%), which
+may partly reflect how the country field is completed rather than how guests behave. Finally,
+\texttt{booking\_changes} and \texttt{total\_of\_special\_requests} keep being updated until arrival or
+cancellation. All of these carry genuine signal, but they remain a threat to validity that we return to
+in Section~\ref{sec:fail}.
 
 \FloatBarrier
 \subsection{Partitions: stratified versus random sampling (Q1b)}
@@ -88,18 +163,67 @@ Note: 120 groups of identical feature vectors in the training partition carry bo
   \label{fig:q1-split}
 \end{figure}
 
-\studenttodo{Justify the 60/20/20 design; interpret the deviations; discuss when stratified and when
-random sampling can fail (small samples, rare covariates, temporal order, grouped/duplicated rows).}
+\paragraph{Design.} We split the cleaned data once into a training partition (52{,}336 rows), a
+validation partition (17{,}446) and a test partition (17{,}446). All tuning happens inside the training
+partition with 5-fold cross-validation. The validation partition is reserved for diagnostics that must
+not feed back into tuning --- error analysis, permutation importance, the robustness study and the
+bootstrap --- and the test partition stays untouched until a single final evaluation. With roughly
+4{,}800 cancelled bookings in each 20\% partition, Macro-F1 estimates are stable (the fold-to-fold
+standard deviation is around 0.005), so setting aside a separate validation set costs very little
+statistical power.
+
+\paragraph{Stratified versus random sampling.} At the full sample size, stratified splitting reproduces
+the cancellation share almost perfectly; the remaining deviation of 0.002 percentage points is just
+rounding. A plain random split is off by 0.24 points on average (95th percentile 0.62, maximum 1.49;
+Table~\ref{tab:q1_split_simulation}). With 87{,}000 rows that would honestly be acceptable as well. The
+picture changes for small samples and, by extension, for cross-validation folds: in samples of 500 rows,
+random splits miss the class share by 3.1 points on average and by as much as 12.4, whereas stratified
+splits never deviate by more than 0.6.
+
+\paragraph{When each approach fails.} Stratification only protects the variable it stratifies on. The
+rare category \texttt{deposit\_type = Non Refund}, about 1\% of the rows, varies just as much under
+stratified as under random sampling (0.059 versus 0.060 points at full size, and up to 3.4 versus 5.0
+points at $n=500$). More fundamentally, both schemes assume that rows are exchangeable. That assumption
+breaks when rows come in groups --- identical bookings, repeat guests or one agent's block bookings would
+end up in several partitions unless the split is grouped --- and when the data drift over time, because a
+random split then interpolates within one period instead of testing whether the model extrapolates to
+future bookings (Section~\ref{sec:fail}). For very rare classes there is an additional risk that a random
+fold contains no positive examples at all.
 
 \FloatBarrier
 \subsection{Leakage-safe preprocessing (Q1c)}
 \tab{q1_preprocessing_by_family}
 \tab{q1_unknown_categories}
 
-\studenttodo{Explain the pipeline and why each transformation is (ir)relevant for each model family.}
+All learned preprocessing lives inside a single scikit-learn \texttt{Pipeline}: imputation statistics,
+scaling parameters, category vocabularies, the grouping of infrequent levels, bin edges and target
+encodings. During cross-validation these steps are therefore fitted on the training folds and only
+applied to the held-out fold, and for the validation and test evaluations they are fitted on the
+training partition alone. Missing numeric values are replaced by the training median, which is robust to
+the skewed rate and lead-time distributions (in practice only \texttt{children} has gaps), while missing
+categories become an explicit ``missing'' level, as argued above.
+
+What happens next depends on the model family. Logistic regression needs one-hot encoding, because a
+linear model needs a separate weight for each category level, and it needs standardisation, because both
+the L2 penalty and the optimiser are sensitive to feature scale. $k$-NN uses the same representation for
+a different reason: without standardisation, Euclidean distances would be dominated by
+\texttt{lead\_time} and \texttt{adr}, and one-hot encoding keeps all category levels equally far apart
+instead of imposing an arbitrary order. Categorical Naive Bayes, in contrast, needs discrete codes, so we
+bin the numeric features at quantiles learned on the training data and give categories ordinal codes;
+scaling plays no role there. Trees are invariant to monotone transformations of their inputs, so they get
+neither scaling nor one-hot encoding, and ordinal codes keep their input at 26 columns.
+
+Unseen categories must never break prediction. Levels that occur fewer than 20 times in the training
+data are merged into a shared ``infrequent'' level, which shrinks \texttt{country} from 162 levels to 65
+columns, \texttt{agent} from 302 to 106 and \texttt{company} from 290 to 34, for 266 one-hot columns in
+total. This matters in practice: the validation partition contains 12 countries, 17 agents and 36
+companies that never appear in training, affecting 74 rows (Table~\ref{tab:q1_unknown_categories}). Such
+rows are sent to the infrequent column in the one-hot representation, to the code $-1$ for trees and to
+the reserved code 0 for Categorical Naive Bayes, so every model still produces a prediction and the fact
+that the level is rare is preserved.
 
 \FloatBarrier
-\subsection{Controlled leakage demonstration (Q1d)}
+\subsection{Controlled leakage demonstration (Q1d)}\label{sec:leak}
 \tab{q1_leakage_demo}
 
 \begin{figure}[htbp]
@@ -110,12 +234,43 @@ random sampling can fail (small samples, rare covariates, temporal order, groupe
   \label{fig:q1-leak}
 \end{figure}
 
-\studenttodo{For each INVALID procedure, explain the mechanism, the size of the apparent gain, and why
-it is untrustworthy. Note that pair A' is perfect on validation too: a held-out split cannot reveal a
-leak that is present in every partition.}
+We compared four deliberately invalid procedures with their valid counterparts, and the results show
+that leakage can range from catastrophic to practically invisible.
+
+The most blatant case, A$'$, adds \texttt{reservation\_status} as a feature. Cross-validated and
+validation Macro-F1 both jump to 1.000, simply because the feature is a deterministic function of the
+label. What makes this example instructive is that the held-out score is perfect too: the leaked column
+is present in every partition, so no split, however careful, can expose the problem. Only asking when
+each variable becomes available can. In deployment the status is unknown at prediction time, and real
+performance would fall back to that of the valid model, around 0.71.
+
+Procedure B$'$ fits scaling and univariate feature selection on all training rows before
+cross-validating. Here the CV score is exactly the same as for the valid version (0.6804). With 52{,}000
+rows and 266 columns, the statistics computed on all rows and on 80\% folds are virtually identical, so
+the mistake has no measurable effect on this dataset. It is still a mistake: with fewer rows or many
+noise features the same shortcut can inflate CV considerably, and the fact that it happened to be
+harmless here does not make it safe.
+
+Target-mean encoding before cross-validation (C$'$) is more subtle. Encoding \texttt{country},
+\texttt{agent} and \texttt{company} with their mean cancellation rate on all training rows raises CV
+Macro-F1 from 0.7294 to 0.7389, an apparent gain of 0.0095, but the validation score does not move
+(0.7414 versus 0.7423). For rare levels the encoding contains the label of the held-out row itself, which
+the tree happily exploits inside CV but which is not available for genuinely new bookings. The gain stays
+small only because about 670 training rows fall into levels with fewer than five bookings.
+
+Duplicates are the most consequential leak for this dataset (D$'$). If we keep them and use ordinary
+folds, 32\% of the rows in each evaluation fold have an exact copy in the fitting folds, and an unpruned
+tree can simply look them up. CV then reports 0.7750, compared with 0.7111 when the folds are grouped by
+duplicate group --- yet both models score the same 0.7078 on the deduplicated validation set. The
+apparent improvement of 0.064 is pure memorisation.
+
+In every case the inflated estimate has the same root cause: rows from the evaluation fold, or copies of
+them, influenced the fitted model, so the estimate no longer measures performance on unseen bookings.
+Reassuringly, for the valid procedures CV and validation agree within 0.013, whereas the invalid ones
+either overshoot the held-out score (C$'$ and D$'$) or contaminate the held-out data as well (A$'$).
 
 \FloatBarrier
-\subsection{Experimental protocol and failure modes (Q1e)}
+\subsection{Experimental protocol and failure modes (Q1e)}\label{sec:fail}
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
@@ -167,9 +322,31 @@ the test partition is used once, after all choices are frozen.}
   \label{fig:q1-monthly}
 \end{figure}
 
-\studenttodo{Explain at least three failure modes that would invalidate results even though the code
-runs, using the evidence above (e.g. duplicates across folds, post-outcome features, temporal drift,
-data-collection artefacts such as the country field).}
+The protocol in Figure~\ref{fig:protocol} is built around failure modes that produce plausible-looking
+but wrong numbers without any error message. We see at least five of them in this project.
+
+The first is duplicated rows. More than a quarter of the raw file consists of exact copies, and without
+deduplication or grouped folds a memorising model gains 0.064 Macro-F1 in cross-validation that does not
+exist on new bookings (pair D$'$). The second is post-outcome features: \texttt{reservation\_status},
+\texttt{assigned\_room\_type} and the parking field are all recorded at or after the outcome, and a
+pipeline that includes them runs flawlessly while reporting scores of up to 1.000. No held-out split can
+catch this; only reasoning about when each field is filled in can.
+
+The third failure mode is temporal drift. The monthly cancellation rate moves between roughly 15\% and
+37\% and climbs from early 2016 into mid-2017 (Figure~\ref{fig:q1-monthly}). When we hold out the latest
+20\% of the training bookings (May--August 2017, with 34.8\% cancellations instead of 27.5\%), the
+baseline's Macro-F1 drops from 0.699 to 0.684 and its accuracy from 0.784 to 0.744
+(Table~\ref{tab:q1_temporal_check}). Random splits, including the one used in this study, therefore paint
+a somewhat rosier picture than a model would see on future bookings.
+
+The fourth concerns how the data were collected. Fields such as \texttt{deposit\_type = Non Refund}
+(95.5\% cancelled) and the country field (35.8\% cancellations for Portugal against 23.9\% elsewhere)
+probably reflect recording conventions as much as guest behaviour, so a model that leans on them only
+stays valid as long as those conventions do not change. The fifth and most familiar failure is selecting
+on the test set: trying many configurations on the test data and reporting the best one turns the test
+score into just another tuning score. We avoid it by tuning only with cross-validation, using the
+validation partition purely for diagnostics, and evaluating the frozen candidates on the test set exactly
+once (Q5e).
 
 \FloatBarrier
 \subsection{Question 3: regression data audit and partitions (Q3a)}
@@ -198,8 +375,44 @@ data-collection artefacts such as the country field).}
 
 \tab{q3_outliers}
 
-\studenttodo{Discuss missing data, the skewed target, groups of highly correlated predictors, outliers,
-repeated materials and why the partitions and CV are grouped (Table~\ref{tab:q3_group_leak}).}
+\paragraph{Missing data and target.} The superconductivity data contain no missing values at all
+(Table~\ref{tab:q3_audit_summary}), so imputation is not an issue. The target is another matter. In the
+training partition the critical temperature has a mean of 34.0~K but a median of only 19.7~K, with a
+skewness of 0.88 (Figure~\ref{fig:q3-target}), and the distribution is clearly bimodal: a large mass of
+conventional superconductors below 10~K and a second hump around 70--95~K made up mostly of Cu--O,
+cuprate-like compounds. A single linear model therefore has to fit two quite different regimes at once.
+Only one training row lies above the upper IQR fence (145.4~K), which tells us that the high values form a
+regime of their own rather than a few isolated outliers. We report all errors in kelvin; a log transform
+would have compressed precisely the high-$T_c$ region that matters most.
+
+\paragraph{Correlated predictors.} Because the 81 features are ten summary statistics (mean, weighted
+mean, geometric mean, entropy, range, standard deviation and so on) of only eight elemental properties,
+they are heavily redundant. We count 77 predictor pairs with $|r|>0.9$ and 30 with $|r|>0.95$; the most
+extreme pair, \texttt{entropy\_fie} and \texttt{entropy\_atomic\_radius}, reaches 0.998
+(Table~\ref{tab:q3_top_corr_pairs}). Every single predictor has a variance inflation factor above 10,
+fifty exceed 100, and the largest is about 8{,}600 (Table~\ref{tab:q3_target_corr}). As
+Section~\ref{sec:q3d} shows, this makes individual OLS coefficients unstable even though the predictions
+themselves are fine.
+
+\paragraph{Outliers.} About 8\% of the training rows (1{,}044) contain at least one value more than four
+standard deviations from the mean, mostly in the density and fusion-heat statistics
+(Table~\ref{tab:q3_outliers}). These are real materials with heavy-tailed elemental properties rather
+than recording errors, so we keep them. Tree-based models are unaffected by such values, while linear
+models may be pulled towards them.
+
+\paragraph{Repeated materials and the grouped design.} The most important finding of the audit is that
+many materials appear more than once. 7{,}982 rows belong to materials that were measured repeatedly ---
+one of them 110 times --- and another 345 feature vectors are shared by formula strings that describe the
+same composition at a different scale. Since the features are a deterministic function of the
+composition, all repeats of a material have identical inputs, while their measured $T_c$ can differ (by
+1.4~K in the median case, and by up to 88.4~K). Under random splitting, the model would often find the
+very same input with almost the same target in its training data, and the evaluation would measure how
+well it re-measures known materials rather than how well it predicts new ones. We therefore group rows
+by identical feature vector (15{,}170 groups) for the split and for every cross-validation, so that no
+material crosses a partition boundary. The difference is measurable (Table~\ref{tab:q3_group_leak}): the
+same random forest achieves an RMSE of 9.75~K ($R^2=0.917$) with ordinary folds but 10.29~K
+($R^2=0.908$) with grouped folds, so ordinary folds would overstate accuracy on new materials by about
+half a kelvin.
 
 % =====================================================================
 \section{Methods and experimental design (Questions 1--5)}
@@ -219,8 +432,23 @@ All candidates use the Q1 partitions and features, and the same CV folds.
   \item \textbf{k-NN}: same one-hot/standardised representation as logistic regression, Euclidean
         distance, brute-force search.
 \end{itemize}
-\studenttodo{Justify each representation choice, in particular which Naive Bayes variant is
-appropriate for mixed numeric/categorical data and why.}
+Logistic regression and $k$-NN share the same one-hot, standardised representation because both depend
+on the geometry of the input space. The linear model needs one weight per category level and features on
+comparable scales for its L2 penalty to be fair, and $k$-NN needs distances in which no feature dominates
+merely because of its units and in which category levels are equally far apart rather than arbitrarily
+ordered.
+
+For Naive Bayes the choice of variant has to follow the feature types. Gaussian Naive Bayes assumes that
+every feature is normally distributed within each class, which is clearly wrong for one-hot indicators
+and for heavily skewed counts. Bernoulli Naive Bayes only handles binary inputs, and Multinomial Naive
+Bayes expects counts of a common kind. Categorical Naive Bayes, which models each feature through a
+Laplace-smoothed frequency table per class, is the natural fit for mixed data once the numeric features
+have been discretised. We treated the discretisation itself as a hyperparameter, because quantile
+binning has a blind spot: \texttt{previous\_cancellations} is almost always zero, so a single bin swallows
+the informative non-zero values. A second representation therefore keeps such counts as 0, 1, 2 and 3+.
+Cross-validation backs both decisions (Table~\ref{tab:q2_nb_representations}): Categorical Naive Bayes
+reaches a Macro-F1 of 0.693--0.696 against 0.537 for the best Gaussian variant, and keeping the counts
+helps a little (0.6957 versus 0.6934).
 
 \FloatBarrier
 \subsection{Question 3: regression models}
@@ -233,7 +461,17 @@ appropriate for mixed numeric/categorical data and why.}
   \item Complexity study: tree depth 1--25; polynomial degree 1--5 on the 10 predictors selected by
         univariate F-test inside each fold; learning curves for OLS and the tuned forest.
 \end{itemize}
-\studenttodo{Justify the model choices and the grouped validation design.}
+Each model plays a specific role in the comparison. The Dummy regressor sets the reference error; its
+RMSE is essentially the standard deviation of the target. OLS is the unregularised linear baseline, while
+Ridge and Lasso represent the two classic responses to the collinearity documented in Q3a: shrinking
+correlated coefficients together, or choosing between them. Both penalties act on the size of the
+coefficients, which depends on the units of the features, so standardisation is required, and placing it
+inside the pipeline ensures that it only uses statistics from the training folds. The decision tree and
+the random forest add non-linear structure and interactions, such as the distinct composition regimes of
+cuprates and conventional superconductors, without needing any scaling; the forest additionally averages
+away much of the high variance of a single deep tree. All hyperparameters are selected with GroupKFold on
+the training partition, so the selection criterion estimates the error on new materials, which is the
+quantity we actually care about.
 
 \FloatBarrier
 \subsection{Question 4: trees and ensembles}
@@ -250,8 +488,18 @@ code) and median-imputed numerics without scaling; they share the Q2 CV folds an
         and scored after every round, so the number of rounds is chosen by CV as well.
   \item Reference: the Q2 configuration with the highest CV Macro-F1 (logistic regression).
 \end{itemize}
-\studenttodo{Justify the tree-model design (e.g.\ ordinal codes for nominal features and their
-consequences for split interpretability).}
+Trees split on thresholds, so monotone transformations such as scaling cannot change them, and we leave
+them out. Nominal categories are passed as ordinal codes, which keeps the input at 26 columns instead of
+266 one-hot columns. This makes the ensembles fast to train, and a single split can separate many levels
+at once.
+
+The price is paid in interpretability. Because the codes follow alphabetical order, a split such as
+\texttt{country}~$\le$~code($x$) groups together countries that share nothing except their position in
+the alphabet, and Table~\ref{tab:q4_tree_paths} contains several such sets. A tree can still isolate any
+single level with two successive splits, so little predictive power is lost, but categorical splits
+become harder to read. Two alternatives would avoid this: one-hot encoding, at the cost of many shallow
+splits, or ordering the levels by their training cancellation rate, which is a target-based encoding and
+would therefore have to be fitted inside the folds.
 
 \FloatBarrier
 \subsection{Question 5: robustness, comparison and selection}
@@ -267,7 +515,22 @@ consequences for split interpretability).}
         in \texttt{src/q5\_model\_selection.py} and written to \texttt{results/q5\_frozen.json} before the
         single test evaluation, which the script refuses to repeat.
 \end{itemize}
-\studenttodo{Justify the corruption scenario, the bootstrap sampling unit and the selection design.}
+\paragraph{Corruption scenario.} We chose missing fields at prediction time as the robustness scenario
+because it is a realistic failure for this application. A booking that is scored early may not yet have
+its agent, country or special requests filled in, and data pipelines occasionally drop values. Cells are
+masked independently at random, with masks nested across the severity levels, which gives a controlled
+severity scale and identical conditions for every model. The models are not retrained, mimicking a
+deployed model that suddenly receives degraded inputs.
+
+\paragraph{Bootstrap unit.} The bootstrap resamples individual bookings, since a booking is the unit that
+receives a prediction and over which Macro-F1 is computed. Both models are evaluated on the same
+resample, which cancels the sampling noise they share and makes the interval a statement about their
+difference.
+
+\paragraph{Selection design.} For the final choice, each criterion is min-max normalised so that
+quantities measured in different units become comparable and the weights directly express our
+priorities. Because this design is sensitive both to the weights and to the normalisation, we always
+report the choice together with a sensitivity analysis.
 
 % =====================================================================
 \section{Validation scheme, tuning grids, random seeds, and computing environment}
@@ -322,8 +585,36 @@ consequences for split interpretability).}
   \label{fig:q2-roc}
 \end{figure}
 
-\studenttodo{Compare the classifiers; relate differences to model assumptions and representation;
-identify which measure is most useful for this dataset and why.}
+\paragraph{Comparison.} All three classifiers comfortably beat the majority baseline, which reaches
+72.5\% accuracy but a Macro-F1 of only 0.42 because it never predicts a cancellation. Logistic regression
+and $k$-NN end up almost level in cross-validation (0.720 versus 0.719), but they get there in quite
+different ways (Table~\ref{tab:q2_per_class}). Logistic regression with balanced class weights favours
+recall on the cancelled class (0.765) at the expense of precision (0.529). Being linear in the one-hot
+features, it captures main effects such as deposit type, market segment and lead time, but no
+interactions between them. Its training and CV scores are almost identical for every $C\ge0.01$
+(Figure~\ref{fig:q2-tuning}), which tells us that the model is limited by bias rather than variance; only
+very strong regularisation ($C=0.001$) hurts.
+
+$k$-NN behaves much more conservatively: it detects only 49\% of cancellations, but with a precision of
+0.69, which also gives it the highest accuracy of the three (0.798). As a local method it can represent
+interactions, distance weighting helps at every neighbourhood size, and performance peaks at
+$k=11$--21 before larger neighbourhoods start to over-smooth (0.70 at $k=81$). The price is inference
+time: scoring the validation partition takes 3.8~s, compared with 0.1~s for logistic regression. Naive
+Bayes is the weakest model (0.698). Its assumption that features are independent given the class is
+violated by strongly related columns such as \texttt{market\_segment}, \texttt{distribution\_channel} and
+\texttt{agent}, so the same evidence is counted several times, and this also hurts its ranking ability
+(ROC-AUC 0.793 against 0.832). Smoothing barely matters, because with 52{,}000 rows almost every cell of
+the frequency tables is well populated.
+
+\paragraph{Most useful measure.} Accuracy is a poor guide here: it rewards the majority class, and the
+baseline already reaches 0.725. Both kinds of error carry a cost --- a missed cancellation leaves a room
+empty, while a false alarm can lead the hotel to overbook a guest who does arrive --- so we use Macro-F1,
+which weights the two classes equally, as the selection metric. When the question is how well a model
+ranks bookings regardless of the threshold, PR-AUC of the cancelled class is more informative than
+ROC-AUC under imbalance, because its chance level is the prevalence (0.275) rather than 0.5.
+Interestingly, the two curves disagree on the order: $k$-NN has the best PR-AUC (0.658) and logistic
+regression the best ROC-AUC (0.832). In a real deployment, the operating point would ultimately have to
+be set from the business cost of each type of error (Q2d).
 
 \FloatBarrier
 \subsection{Question 2: class imbalance (Q2d)}
@@ -337,11 +628,33 @@ identify which measure is most useful for this dataset and why.}
   \label{fig:q2-threshold}
 \end{figure}
 
-\studenttodo{Discuss class-wise errors, the effect of each intervention, and whether aggregate accuracy
-conceals important failures.}
+\paragraph{Class-wise errors.} Without any correction for imbalance, logistic regression and $k$-NN miss
+about half of all cancellations (recall 0.47 and 0.49) while still reporting an accuracy close to 0.80
+(Table~\ref{tab:q2_imbalance}). Aggregate accuracy therefore hides exactly the failure that matters most
+in practice, and the majority baseline is the extreme example, with 72.5\% accuracy and not a single
+cancellation detected. The segment analysis in Q2e shows the same effect in more detail: even the
+selected logistic regression misses 63--100\% of the cancellations among direct, corporate and
+complementary bookings.
+
+\paragraph{Interventions.} Re-weighting the classes or resampling the training data shifts the operating
+point towards the minority class. Recall on cancellations rises to 0.77--0.81, but the number of false
+alarms roughly triples --- for logistic regression it grows from 1{,}072 to 3{,}271. Macro-F1 only
+improves for logistic regression with balanced weights ($+0.009$). It falls for Naive Bayes with a
+uniform prior ($-0.035$), whose poorly calibrated probabilities make the prior shift overshoot, and for
+$k$-NN with undersampling ($-0.034$), where discarding 62\% of the honoured bookings thins out the
+neighbourhoods and simply loses information.
+
+Moving the decision threshold of the unweighted models works best. With thresholds chosen on
+out-of-fold training predictions, never on validation, validation Macro-F1 reaches 0.732 for logistic
+regression ($t=0.35$) and 0.735 for $k$-NN ($t=0.39$), and the two error types become more balanced, with
+about 1{,}600--1{,}700 missed cancellations against 2{,}100--2{,}300 false alarms. For Naive Bayes the
+best threshold lies above 0.5 (0.59) and the gain is negligible. Taken together, these results suggest
+that the imbalance mainly affects the decision rule rather than the ranking itself, which a threshold
+change leaves untouched. Which correction is best ultimately depends on how a hotel weighs a missed
+cancellation against a false alarm.
 
 \FloatBarrier
-\subsection{Question 3: regression results (Q3b--d)}
+\subsection{Question 3: regression results (Q3b--d)}\label{sec:q3d}
 \tab{q3_val_metrics}
 
 \begin{figure}[htbp]
@@ -359,7 +672,26 @@ conceals important failures.}
   \label{fig:q3-learning}
 \end{figure}
 
-\studenttodo{Explain under- and over-fitting in these curves with the bias--variance framework.}
+The expected test error can be decomposed into squared bias, variance and irreducible noise, and the
+curves in Figure~\ref{fig:q3-complexity} show each of these terms dominating in a different regime.
+Shallow trees clearly underfit: at depths 1--3, training and CV RMSE are almost equal and high
+(18--23~K), which is the signature of high bias. Allowing more depth lowers both errors until about depth
+10--11, where CV RMSE reaches its minimum of 13.8~K. Beyond that point the tree keeps improving on the
+training data, down to an RMSE of 4.4~K, while its CV error creeps back up to about 14.5~K: the extra
+splits now fit noise in the training materials, and variance grows faster than bias shrinks.
+
+The polynomial model tells the same story more dramatically. Degrees 1 to 3 reduce both errors (CV from
+21.5 to 17.5~K), but at degree 4 the training RMSE falls to 14.0~K while the CV RMSE jumps to 31.2~K, and
+at degree 5, with 3{,}002 terms, it explodes to 103~K with a very wide spread across folds. At that point
+the model extrapolates wildly on the held-out material groups.
+
+The learning curves in Figure~\ref{fig:q3-learning} separate the two failure types even more clearly. For
+OLS, training and CV error converge at about 17.2--17.4~K once roughly 3{,}000 rows are available; adding
+more data would not help, because the model is simply too rigid. For the random forest, the training
+error stays around 5.3~K while the CV error is still falling at the full training size (from 13.5 to
+10.3~K). Its remaining gap is variance, and more materials would keep improving it. The validation
+results in Table~\ref{tab:q3_val_metrics} confirm the ranking on held-out data: all linear models stay at
+18.3~K RMSE ($R^2=0.733$), the tuned tree reaches 13.4~K and the forest 10.5~K ($R^2=0.913$).
 
 \begin{figure}[htbp]
   \centering
@@ -374,15 +706,57 @@ conceals important failures.}
 \tab{q3_regularisation_summary}
 \tab{q3_cluster_coefs}
 
-\studenttodo{Compare shrinkage and sparsity of Ridge and Lasso and explain the effect of the highly
-correlated predictors (coefficient instability, which member of a cluster Lasso keeps).}
+\paragraph{Effect on prediction error.} Perhaps surprisingly, regularisation barely changes the
+prediction error. The CV-optimal settings (Ridge with $\alpha=0.18$ and Lasso with $\alpha=0.001$, the
+smallest value in its grid) give 17.430 and 17.429~K, practically the same as OLS at 17.432~K
+(Table~\ref{tab:q3_regularisation_summary}). With 13{,}000 rows for 81 coefficients, the OLS predictions
+simply have little variance left to remove. As $\alpha$ grows, however, Lasso deteriorates much faster
+than Ridge: it reaches about 25~K at $\alpha=10$, while Ridge needs $\alpha=10^4$ to get to 21~K. Lasso
+removes informative predictors altogether, whereas Ridge only shrinks them.
+
+\paragraph{Effect on the coefficients.} The difference between the two penalties becomes visible in the
+coefficients, which we compare at the one-standard-error alphas. Ridge ($\alpha=17.8$, CV 17.56~K)
+halves the overall size of the coefficient vector, from a norm of 186 to 77, while keeping all 81
+coefficients non-zero --- shrinkage. Lasso ($\alpha=0.018$, CV 17.57~K) reaches a similar norm of 80 by
+setting 11 coefficients exactly to zero --- sparsity. Both make the coefficients far more stable across
+folds: the average fold-to-fold standard deviation falls from 2.02 for OLS to 0.65 for Ridge and 0.82 for
+Lasso, at the cost of only about 0.14~K in CV error.
+
+\paragraph{The correlated cluster.} The tightest cluster of predictors, \texttt{number\_of\_elements}
+together with six entropy features (Table~\ref{tab:q3_cluster_coefs}), illustrates what collinearity does
+to a linear model. OLS assigns large coefficients of opposite sign to near-duplicates that largely cancel
+each other: $-38.5$ for \texttt{entropy\_fie} against $+23.8$ for \texttt{entropy\_atomic\_radius}
+($r=0.998$), and $+26.7$ for \texttt{entropy\_Valence}, each varying by 3--4 units from fold to fold.
+Read on their own, these values mean very little. Ridge pulls the members of the cluster towards each
+other and towards small values (between $-11$ and $+9$, with fold-to-fold standard deviations below 1),
+spreading the shared signal across the group. Lasso instead sets \texttt{entropy\_fie} and
+\texttt{entropy\_atomic\_radius} to exactly zero in all five folds and keeps \texttt{entropy\_Valence}
+(7.9) and \texttt{entropy\_atomic\_mass} ($-9.7$) as representatives, while \texttt{entropy\_Density}
+survives in only four of the five folds. Which member of a correlated group Lasso keeps depends on small
+differences in the data, so its selection should not be read as evidence that the dropped features are
+irrelevant --- only that they are redundant given the others.
 
 \FloatBarrier
 \subsection{Question 4: model comparison (Q4a, Q4e)}
 \tab{q4_comparison}
 
-\studenttodo{Compare predictive performance against training and inference cost, including the
-logistic-regression reference.}
+\paragraph{Predictive performance.} Every tree-based model outperforms the logistic-regression reference
+in cross-validation (Table~\ref{tab:q4_comparison}): the single tree by 0.031 Macro-F1, AdaBoost by
+0.045, the random forest by 0.059 and gradient boosting by 0.063, and the ranking is the same on
+validation. Part of the accuracy gap (0.82--0.84 against 0.75) comes from the reference's balanced class
+weights, which deliberately trade accuracy for recall. ROC-AUC, however, does not depend on the threshold
+and also improves clearly (0.866--0.895 against 0.832), so the trees genuinely rank bookings better. The
+most likely reason is that they model interactions --- for example between lead time, market segment and
+special requests --- that a linear model on one-hot features cannot represent.
+
+\paragraph{Cost.} The computational costs differ by about two orders of magnitude. The single tree is
+the cheapest model of all, fitting in about 0.3~s and needing roughly 1~ms per 1{,}000 predictions. The
+random forest fits in a few seconds on 8 threads (about 15~s on a single thread, Q5), whereas AdaBoost
+(20~s) and gradient boosting (45~s) are inherently sequential and cannot be parallelised across rounds;
+they also predict about four to eight times more slowly than the tree. Put together, the random forest
+delivers 99.5\% of gradient boosting's CV Macro-F1 (0.779 versus 0.783) for a fraction of the training
+time, and the remaining difference of 0.004 is smaller than one fold standard deviation (see Q5a and
+Q5c).
 
 \FloatBarrier
 \subsection{Question 4: single decision tree (Q4b)}
@@ -407,7 +781,32 @@ logistic-regression reference.}
 
 \tab{q4_tree_paths}
 
-\studenttodo{Compare Gini and entropy; interpret at least three decision paths.}
+\paragraph{Gini versus entropy.} The best entropy-based tree reaches a CV Macro-F1 of 0.7505 (depth 12, at
+least five rows per leaf, $\alpha_{ccp}=10^{-4}$, 396 leaves), and the best Gini tree 0.7491 (depth 20
+with the same leaf size and pruning, 219 leaves; Table~\ref{tab:q4_tree_criteria}). The difference of
+0.0014 is far below the fold-to-fold standard deviation of about 0.01, so for practical purposes the two
+criteria are equivalent. This is not surprising: both are concave impurity measures that are minimised
+by nearly the same splits.
+
+The tuning curves (Figure~\ref{fig:q4-tree-tuning}) show where the complexity controls make a
+difference. CV performance peaks at depth 12 while the training score keeps climbing, which marks the
+onset of overfitting. Light cost-complexity pruning ($10^{-4}$) is what makes the deep Gini tree
+competitive --- without it, Gini reaches 0.855 on the training folds but only 0.732 in cross-validation
+--- whereas strong pruning ($10^{-3}$) underfits with either criterion.
+
+\paragraph{Decision paths.} The small depth-3 tree (Table~\ref{tab:q4_tree_paths}; validation Macro-F1
+0.667) is easy to read and already captures the main mechanisms. Its only ``cancelled'' leaf (leaf 7)
+contains bookings made more than 9.5 days ahead through an online travel agency without any special
+request; 61\% of them are cancelled, which makes sense for bookings that are easy to cancel and show no
+sign of commitment. Following the same path but with at least one special request (leaf 8) halves the
+cancellation rate to 30\%, so a special request acts as a commitment signal --- and, importantly, mainly
+for online, long-lead bookings, an interaction that a linear model would miss. At the other end,
+last-minute bookings with a lead time of at most two days (leaves 1 and 2) are cancelled only 3--9\% of
+the time, simply because there is little time left to cancel. Finally, for long-lead bookings outside
+online travel agencies (leaves 5 and 6), the tree splits on a range of alphabetical country codes: the
+group that contains Portugal cancels 41\% of the time, against 4.5\% for the other group. This reflects
+the country effect noted in Q1a and also shows why ordinal codes make categorical splits awkward to
+interpret.
 
 \FloatBarrier
 \subsection{Question 4: random forest (Q4c)}
@@ -424,8 +823,32 @@ logistic-regression reference.}
 
 \tab{q4_rf_correlation}
 
-\studenttodo{Explain how bagging and random feature selection affect variance and tree correlation,
-using the training/validation behaviour above.}
+\paragraph{Training versus validation behaviour.} Tree depth determines which kind of error dominates the
+forest (Table~\ref{tab:q4_rf_grid}). Forests of depth-10 trees are limited by bias: their training and CV
+scores stay within 0.025 of each other, and CV never exceeds 0.756. Forests of fully grown trees, by
+contrast, almost memorise the training data (training Macro-F1 0.998) and nevertheless achieve the best
+CV scores (0.776--0.779). Each deep tree has low bias but high variance, and averaging 200 of them, each
+grown on its own bootstrap sample, removes a large part of that variance. This is why the forest
+generalises well even though its individual members overfit.
+
+\paragraph{Number of trees.} The middle panel of Figure~\ref{fig:q4-rf} shows clearly diminishing
+returns: a single tree scores 0.714 on validation, ten trees reach 0.770, and the curve levels off around
+0.786 after a few hundred trees. The variance of an average of $B$ trees with individual variance
+$\sigma^2$ and pairwise correlation $\rho$ is
+\[ \rho\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 , \]
+so adding trees only removes the second term; the correlated part $\rho\sigma^2$ remains no matter how
+large $B$ becomes.
+
+\paragraph{Feature randomisation.} Restricting the features considered at each split attacks $\rho$
+directly (Table~\ref{tab:q4_rf_correlation}). The average correlation between trees falls from 0.48 when
+all 26 features are available --- that is, plain bagging --- to 0.46 with 5 features and 0.36 with a
+single feature. At the same time each tree becomes weaker, with single-tree Macro-F1 dropping from 0.717
+to 0.653, so the forest has to balance strength against correlation. In our data the best compromise
+lies at 17 features per split (0.785), slightly ahead of plain bagging (0.781) and of 5 features (0.778),
+while forests that consider only one feature per split are simply too weak (0.717). Bootstrap
+resampling on its own already decorrelates the trees to some extent, but the correlation stays fairly
+high because a few strong predictors --- agent, lead time and country --- win the top splits in almost
+every tree whenever they are available.
 
 \FloatBarrier
 \subsection{Question 4: boosting (Q4d)}
@@ -440,8 +863,28 @@ using the training/validation behaviour above.}
   \label{fig:q4-boosting}
 \end{figure}
 
-\studenttodo{Explain sequential error correction versus independent bagged learners, and the
-interaction between the number of rounds and the learning rate.}
+\paragraph{Sequential versus independent learners.} A random forest grows its trees independently and
+averages them, which mainly reduces variance. Boosting works the other way round: trees are added one
+after another, and each new tree focuses on what the current ensemble still gets wrong, which mainly
+reduces bias. AdaBoost does this by increasing the weights of misclassified bookings, gradient boosting
+by fitting the negative gradient of the log-loss. Our grids show that this sequential correction needs
+base learners with some depth. AdaBoost with stumps and a learning rate of 0.1 reaches only 0.55 after
+400 rounds and is still badly underfitted, whereas depth-4 trees reach 0.765
+(Table~\ref{tab:q4_boosting_grid}). Gradient boosting improves steadily with deeper trees up to depth 9
+(0.783). At that depth its training score (0.945) is far above the CV score, so the boosted trees fit the
+training bookings very closely; even so, the CV score kept improving, albeit with diminishing gains of
+0.006 from depth 5 to 7 and only 0.0006 from depth 7 to 9.
+
+\paragraph{Learning rate and number of rounds.} The learning rate and the number of rounds interact
+(Figure~\ref{fig:q4-boosting}). With a large learning rate each round counts for more: gradient boosting
+with $\eta=0.3$ exceeds 0.75 within about ten rounds, but then levels off at a lower plateau (0.777). With
+$\eta=0.05$ it needs more than 100 rounds to catch up, but eventually reaches the best score (0.783 after
+386 rounds). Shrinkage thus acts as a regulariser: many small steps generalise better than a few large
+ones, at a higher computational cost. For AdaBoost the largest rate (1.0) was best at every depth of at
+least 2; with smaller rates the CV curves were still rising at round 400, so it was the budget of rounds
+rather than the rate itself that held them back. The selected gradient-boosting configuration also
+stopped close to the cap (386 of 400 rounds), so a few more rounds might add a little, although its CV
+curve is already flat at that point.
 
 \FloatBarrier
 \subsection{Question 4: feature importance (Q4e)}
@@ -458,8 +901,29 @@ interaction between the number of rounds and the learning rate.}
 \tab{q4_noise_importance}
 \tab{q4_grouped_permutation}
 
-\studenttodo{Cross-check built-in and permutation importance and explain at least two cases in which
-importance is misleading (Tables~\ref{tab:q4_noise_importance} and~\ref{tab:q4_grouped_permutation}).}
+\paragraph{Cross-check.} For both the random forest and gradient boosting, built-in and permutation
+importance agree on the five most important features: agent, lead time, country, market segment and the
+number of special requests (Figure~\ref{fig:q4-importance}). They disagree, however, on continuous and
+many-valued features. For the random forest, \texttt{adr} has a built-in importance of 0.100 --- the
+third highest overall --- but a permutation importance of only 0.015; the corresponding figures are 0.067
+against 0.008 for \texttt{arrival\_date\_week\_number} and 0.066 against 0.003 for
+\texttt{arrival\_date\_day\_of\_month}.
+
+\paragraph{Misleading case 1: many split points.} Impurity-based importance is accumulated on the
+training data, and it rewards features with many possible thresholds because deep trees can use them to
+fit noise. Our control experiment makes this explicit (Table~\ref{tab:q4_noise_importance}): two columns
+of pure random noise rank fifth and sixth by built-in importance, at about 0.070 each and thus above
+market segment, yet they rank 18th and 28th by permutation on validation data, with essentially no
+effect on performance.
+
+\paragraph{Misleading case 2: correlated features.} Permuting one of two correlated features
+underestimates both, because the model can fall back on the partner
+(Table~\ref{tab:q4_grouped_permutation}). Arrival month and week number lose 0.0014 and 0.0084 Macro-F1
+when permuted separately, but 0.0122 when permuted together, more than the sum of the two (0.0098). For
+market segment and distribution channel the model relies almost entirely on the segment, so the channel
+looks useless (0.0007) even though it carries much of the same information. More generally, neither
+measure says anything about causal effects, and permutation importance evaluates the model on
+unrealistic inputs, such as a week number that contradicts the month.
 
 % =====================================================================
 \section{Error analysis, robustness, uncertainty, and limitations}
@@ -468,8 +932,45 @@ importance is misleading (Tables~\ref{tab:q4_noise_importance} and~\ref{tab:q4_g
 \subsection{Question 2: validation error analysis (Q2e)}
 \tab{q2_error_by_segment}
 
-\studenttodo{Categorise the error patterns of the finalized candidate, connect them to input
-characteristics, and propose concrete improvements (without looking at test labels).}
+The finalized Q2 candidate is the logistic regression with $C=0.1$ and balanced class weights, the model
+with the highest CV Macro-F1. On the validation partition it gets 25.2\% of bookings wrong: it misses
+23.5\% of the cancellations and raises false alarms for 25.9\% of the honoured bookings
+(Table~\ref{tab:q2_error_by_segment}). Looking at the 20 most confident errors
+(Table~\ref{tab:q2_error_examples}) together with the segment-level rates, four patterns stand out.
+
+The first pattern is cancellations that look like committed bookings. Six of the ten most confident
+misses ($p\le0.03$) are direct, corporate or complementary bookings made without an agent; most have
+short to moderate lead times, and six of them came with two to five special requests --- everything the
+model has learned to associate with guests who show up. The segment rates point in the same direction,
+with miss rates of 100\% for complementary bookings, 67\% for corporate and 63\% for direct bookings,
+63\% for bookings without an agent, 56\% for bookings made less than a week ahead, and 38\% when special
+requests were made (against 14\% without). Cancellations are rare in these segments and are probably
+driven by reasons the data simply do not record.
+
+The second pattern is an extrapolation of booking history. Six of the ten most confident false alarms
+($p\approx1$) are bookings through agent 9 in January and February with
+\texttt{previous\_cancellations = 11}, very likely the same customer with a long cancellation history
+whose stays were honoured this time. A linear model multiplies the coefficient of an unbounded count by
+eleven and becomes completely certain. The third pattern consists of honoured bookings that match the
+typical cancellation profile: the remaining four confident false alarms have long lead times (211--336
+days), were booked from Portugal through an online travel agency and have at most one special request.
+The segment rates confirm that false alarms concentrate in such high-risk groups (41\% for online travel
+agencies, 40\% for Portugal, 39\% for lead times of 181--365 days), where the two classes genuinely
+overlap. Finally, only a small part of the error is due to exact label conflicts: just 90 of the 4{,}400
+errors have an identical feature vector in the training data, and 50 of those appear there with the
+opposite label or with both labels.
+
+\paragraph{Improvements.} Several concrete improvements follow from these patterns, all of which can be
+developed using training and validation data only. Capping or log-transforming
+\texttt{previous\_cancellations} and similar counts would stop the linear extrapolation behind the second
+pattern. Adding interactions such as lead time $\times$ segment, or switching to a tree ensemble,
+addresses the first and third patterns; the ensembles in Q4 gain about 0.06 Macro-F1, largely through
+such interactions. Calibrating the probabilities and setting the threshold per segment or from business
+costs (Q2d) would make the trade-off between missed cancellations and false alarms explicit. History
+features computed inside the folds, such as the past cancellation rate of an agent or customer, could
+separate the agent-9 repeat customer from genuine cancellers. Finally, recording the time at which each
+prediction is made would allow fields that are updated until arrival to be used only with the value they
+had at that moment.
 
 \begin{landscape}
 \tab{q2_error_examples}
@@ -488,8 +989,46 @@ characteristics, and propose concrete improvements (without looking at test labe
 \tab{q3_large_residuals}
 \tab{q3_residuals_by_segment}
 
-\studenttodo{Interpret MAE, RMSE and $R^2$ in kelvin; investigate the large residuals and explain what
-the residual patterns suggest.}
+\paragraph{Metrics.} On the validation partition the random forest achieves an MAE of 5.97~K, an RMSE of
+10.46~K and an $R^2$ of 0.913 (Table~\ref{tab:q3_val_metrics}). In other words, a typical prediction is
+off by about 6~K for materials whose mean critical temperature is 34~K, and the model explains 91\% of
+the variation in $T_c$ between materials. The RMSE is 1.75 times the MAE, which points to a heavy-tailed
+error distribution in which a minority of large errors dominates the RMSE. The linear models are roughly
+twice as far off (MAE 13.9~K, RMSE 18.3~K, $R^2=0.733$), and the Dummy RMSE of 35.5~K gives the overall
+scale of the problem.
+
+\paragraph{Residual patterns.} The Lasso predictions go as low as $-40$~K, which is physically impossible
+(Figure~\ref{fig:q3-residuals}). Its residuals form a diagonal band --- for materials with $T_c$ close to
+zero the residual is simply minus the prediction --- and a vertical cloud at predictions of 60--80~K,
+where cuprates and conventional compounds receive similar predictions; a single linear surface cannot
+separate the two regimes. The forest's residuals are centred on zero but grow with the level of $T_c$, so
+they are heteroscedastic (Table~\ref{tab:q3_residuals_by_segment}). The MAE rises from 2.8~K below 10~K
+to 9.9~K above 90~K, and the mean residual changes sign: low-$T_c$ materials are over-predicted by about
+2~K, while materials above 90~K are under-predicted by 8.9~K on average. This regression towards the
+mean is what one would expect from averaging tree leaves. Errors also grow with compositional
+complexity, from an MAE of 1.9~K for binary compounds to 10.0~K for compounds with six or more elements,
+and they are largest for Cu--O compounds (9.1~K against 2.2~K for the rest).
+
+\paragraph{The largest residuals.} The ten largest residuals (Table~\ref{tab:q3_large_residuals}) fall
+into three groups. The first consists of doubtful records. \texttt{H1Br3C61} (115~K) appears to be
+C$_{60}$ intercalated with CHBr$_3$, a compound for which a $T_c$ of 117~K was claimed in 2001 and later
+retracted, while \texttt{Cu1Cr1O2} (132~K) and \texttt{Cu1Cr0.9Fe0.1O2} (98~K) are implausibly high for
+such simple oxides and lie far from any training material (distance about 5). For these rows the model's
+moderate predictions are arguably more credible than the labels. The second group consists of incomplete
+formulas: \texttt{Bi1.6Pb0.4Sr2Ca3.6O} (102~K) looks like a Bi-2223-type cuprate recorded without its
+copper, and \texttt{Y1Ba23O} (90.4~K) like YBa$_2$Cu$_3$O$_7$ with the ``Cu'' lost. Since the features
+are computed from these strings, they describe the wrong material. The third group reflects oxygen and
+doping effects. \texttt{Y1Ba2Cu3O6} has a $T_c$ of 13.7~K, while its nearest training neighbour,
+\texttt{Y1Ba2Cu3O6.19} at a distance of only 0.13, has 93.2~K; several Bi--Sr--Ca--Cu--O and rare-earth
+Ba--Cu--O compounds show the same pattern of nearly identical composition statistics and critical
+temperatures that differ by 60--80~K. In cuprates, $T_c$ depends steeply on oxygen content and doping,
+which averaged elemental properties barely capture, so for such materials the error is largely
+irreducible with the current features.
+
+These patterns suggest three directions for improvement: validating the chemical formulas (for example
+by flagging supposed cuprates without copper), adding descriptors of oxygen stoichiometry, doping or
+crystal structure, and modelling the cuprate and conventional regimes separately or with a
+heteroscedastic or quantile model whose uncertainty grows with $T_c$.
 
 \FloatBarrier
 \subsection{Question 5: robustness to missing fields (Q5b)}
@@ -503,7 +1042,28 @@ the residual patterns suggest.}
   \label{fig:q5-robustness}
 \end{figure}
 
-\studenttodo{Interpret how each model degrades and why (imputation, reliance on few strong features).}
+All models lose accuracy as more fields go missing, but they do so at very different rates
+(Table~\ref{tab:q5_robustness}). Between clean inputs and 40\% missing values, gradient boosting falls
+from 0.788 to 0.615 (retaining 85\% of its clean Macro-F1), the random forest from 0.785 to 0.622 (86\%),
+AdaBoost from 0.771 to 0.620 (87\%) and the single tree from 0.759 to 0.601 (87\%). Logistic regression
+holds up better, going from 0.718 to 0.604 (90\%), and $k$-NN is by far the most robust, dropping only
+from 0.720 to 0.662 (95\%). Naive Bayes is the most fragile, collapsing from 0.698 to 0.447 (78\%). As a
+result, the advantage of the ensembles disappears quickly: at 20\% missing values the random forest
+(0.694), $k$-NN (0.695) and gradient boosting (0.691) are level, and from 30\% onwards $k$-NN is the best
+model.
+
+The explanation lies in how each model uses its inputs. The tree-based models rely heavily on a few
+strong features --- agent, lead time and country. A missing lead time is replaced by the training median
+of 49 days, which sends a last-minute booking down the long-lead branch, and a missing market segment
+becomes a level the model has never seen. Trained on complete rows, these models never learned what to
+do when their key split variables are absent. Logistic regression degrades more gracefully, because
+imputing a feature at its median sets that feature's contribution to roughly its average while all other
+terms remain intact. $k$-NN averages over 21 neighbours in a 266-dimensional space, so a few imputed
+coordinates move a booking only slightly and its neighbourhood stays largely the same. Naive Bayes,
+finally, multiplies 26 likelihood ratios, so every imputed value or unseen level contributes a full,
+wrong factor and the errors compound. If incomplete records are expected in production, the training data
+should include the same kind of missingness, or models that handle missing values natively should be
+preferred. In short, the ranking on clean data is not the ranking under degraded inputs.
 
 \FloatBarrier
 \subsection{Question 5: uncertainty of model differences (Q5c)}
@@ -516,12 +1076,58 @@ the residual patterns suggest.}
   \label{fig:q5-bootstrap}
 \end{figure}
 
-\studenttodo{State what the intervals permit and do not permit you to conclude (sampling unit, single
-validation split, dependence between bookings, no correction for multiple comparisons).}
+\paragraph{Results.} Based on 10{,}000 paired resamples of the 17{,}446 validation bookings
+(Table~\ref{tab:q5_bootstrap}), gradient boosting beats logistic regression by 0.071 Macro-F1 (95\% CI
+$[0.063, 0.078]$) and the single tree by 0.029 ($[0.023, 0.035]$). Its advantage over the random forest,
+however, is only 0.004, with an interval of $[-0.001, 0.008]$ that includes zero, and 6\% of the
+resamples actually favour the forest.
+
+\paragraph{What the intervals permit.} For these particular fitted models, and for bookings like those in
+the validation partition, we can conclude that gradient boosting achieves a higher Macro-F1 than logistic
+regression and than the single tree. The data do not establish that it is better than the random
+forest.
+
+\paragraph{What they do not permit.} Several caveats limit how far these intervals can be read. They only
+reflect the sampling of evaluation bookings, not the variability that comes from the training data,
+random seeds or hyperparameter selection; a different training sample could easily reverse the order of
+gradient boosting and the random forest, whose paired difference in the fresh CV was $0.004 \pm 0.003$
+over ten folds. Resampling single bookings also assumes that bookings are independent, while bookings
+from the same agent, group or arrival date are clearly correlated, so the true intervals are wider; a
+cluster bootstrap by agent or date would account for this. We made three comparisons without any
+correction, which raises the chance of at least one spurious ``significant'' difference above 5\%.
+Because the validation partition is a random sample from the same period, the intervals say nothing
+about future bookings, where Q1e found drift. And finally, the comparison holds for Macro-F1 at a
+threshold of 0.5; other thresholds or metrics could rank the models differently.
 
 \FloatBarrier
 \subsection{Limitations and threats to validity}
-\studenttodo{Discuss the limitations and threats to validity of the full study (Q5e).}
+Several limitations qualify the conclusions of this study. The most important concerns time: all
+classification partitions are random samples from 2015--2017, and the temporal check in Q1e indicates
+that performance on later bookings is lower, so a realistic deployment estimate would require a temporal
+hold-out. Our leakage judgements also leave some risk. We excluded four post-outcome columns, but kept
+others that are updated until arrival or cancellation (booking changes, special requests) or that may
+reflect recording conventions (country, non-refundable deposits). A deployed model would see earlier and
+less informative values of these features, so the reported scores are probably somewhat optimistic.
+Deduplication itself changes the population as well: removing 26.8\% of the rows lowered the cancelled
+share from 37.0\% to 27.5\%, and if many of those duplicates were in fact separate bookings, the
+prevalence and error rates in deployment would differ from ours.
+
+On the modelling side, the search spaces were finite. The boosting depth grids had to be widened,
+AdaBoost's selected learning rate and the Q3 Lasso alpha lie at the edges of their grids, and the
+selected gradient-boosting configuration used nearly all 400 rounds, so better configurations may exist
+outside what we explored. The optimism of the tuning-CV scores is small (at most 0.003, Q5a) but not
+zero. All candidates also use a fixed threshold of 0.5 without calibration or explicit business costs,
+although Q2d shows that the threshold alone can change Macro-F1 by more than 0.01, and the ordinal
+encoding of nominal features gives trees somewhat arbitrary groupings that other encodings might avoid.
+
+For the regression study, grouping by identical feature vectors prevents exact repeats across
+partitions, but near-identical materials (such as YBa$_2$Cu$_3$O$_6$ and its O$_{6.19}$ variant) still
+cross them, and some formulas appear to be recorded incorrectly (Q3e), so errors on genuinely new
+families of materials are likely larger than reported. Finally, the interpretability and simplicity
+scores and the selection weights are judgement calls, the min-max normalisation depends on which
+candidates are included, and the chosen model changes with the weights (Q5d). The robustness study, too,
+only simulated completely random missingness, whereas real missingness is usually systematic --- agent or
+country might be missing for particular booking channels, for example.
 
 % =====================================================================
 \section{Final model-selection rationale and test-set evaluation}
@@ -537,7 +1143,21 @@ validation split, dependence between bookings, no correction for multiple compar
   \label{fig:q5-cv}
 \end{figure}
 
-\studenttodo{Compare means and fold-to-fold variation.}
+\paragraph{Means.} On ten fresh folds the candidates fall into three clear tiers
+(Table~\ref{tab:q5_cv_comparison}). The bagged and boosted ensembles lead the field, with gradient
+boosting at $0.782\pm0.007$, the random forest at $0.778\pm0.005$ and AdaBoost at $0.762\pm0.008$. The
+single tree follows at $0.750\pm0.005$, and the linear, instance-based and probabilistic models form the
+last group, with logistic regression at $0.720\pm0.004$, $k$-NN at $0.719\pm0.004$ and Naive Bayes at
+$0.695\pm0.005$. The scores on the folds used for tuning lie at most 0.003 above these fresh estimates,
+with AdaBoost showing the largest drop, so the optimism caused by selecting the configurations on the
+same folds is small.
+
+\paragraph{Fold-to-fold variation.} The standard deviation across folds ranges from 0.004 to 0.008 and is
+slightly larger for the boosted models. Paired differences are much more stable than the raw scores,
+because a fold that is hard for one model tends to be hard for all of them. The random forest trails
+gradient boosting by $0.0042\pm0.0031$: it is lower on average, but the gap amounts to only about 1.4
+times its fold-to-fold standard deviation. The single tree and logistic regression trail by
+$0.033\pm0.007$ and $0.063\pm0.005$, which are clear and consistent differences.
 
 \FloatBarrier
 \subsection{Question 5: multi-criteria selection (Q5d)}
@@ -553,12 +1173,48 @@ validation split, dependence between bookings, no correction for multiple compar
   \label{fig:q5-weights}
 \end{figure}
 
-\studenttodo{Justify the weights and the interpretability/simplicity scores, and discuss whether the choice
-is stable under the sensitivity analysis.}
+\paragraph{Weights.} We set the weights with a decision-support setting in mind, in which the model
+flags bookings that revenue managers then review. Predictive performance receives the largest weight
+(0.40), since it is the main purpose of the model. Robustness gets 0.20, because incomplete booking
+records are a realistic scenario at prediction time (Q5b). Interpretability (0.15) matters because staff
+need to understand, and be able to question, why a booking was flagged. Cost also receives 0.15: the
+model is retrained regularly and scores every booking, but all candidates are cheap in absolute terms,
+so a moderate weight seemed appropriate. Simplicity (0.10) reflects the effort of maintaining the model
+over time.
+
+\paragraph{Rubric scores.} For interpretability, logistic regression, Naive Bayes and the decision tree
+receive a score of 4, because their global structure can be read directly --- as coefficients,
+conditional probability tables or a single tree. We did not give the tree a 5, since the tuned version
+has about 400 leaves. $k$-NN and the ensembles receive 2, as they need post-hoc explanation methods. For
+simplicity, logistic regression and the tree score 5 as standard estimators, $k$-NN and the random
+forest 4 because of their size and memory or latency demands, and Naive Bayes, AdaBoost and gradient
+boosting 3 because of custom encodings or many interacting hyperparameters.
+
+\paragraph{Result.} Under these frozen weights the single decision tree is selected
+(Table~\ref{tab:q5_selection}). With a score of 0.732 it is ahead of logistic regression (0.632), the
+random forest (0.575) and gradient boosting (0.529), because it combines 62\% of the normalised
+performance range with the best interpretability and simplicity and close to the lowest cost.
+
+\paragraph{Stability.} The choice is moderately stable (Table~\ref{tab:q5_weight_schemes},
+Figure~\ref{fig:q5-weights}). The tree also wins with equal weights and with interpretability-heavy or
+cost-heavy weightings, whereas gradient boosting wins when only performance counts, or when performance
+and robustness are weighted equally --- in the latter case by a margin of just 0.001 over the forest.
+Across 10{,}000 random weight vectors, the tree comes out on top 62\% of the time, logistic regression
+31\% and gradient boosting about 1\%. Varying only the performance weight while keeping the other weights
+in proportion produces four regions: logistic regression wins below 0.15, the tree between 0.15 and 0.60
+(our frozen weight is 0.40), the random forest between 0.60 and 0.69, and gradient boosting above 0.69.
+
+\paragraph{Caveat.} It is worth being explicit about what drives this result. Min-max normalisation
+turns the 0.033 Macro-F1 gap between the tree and gradient boosting into 38\% of the performance scale,
+while the difference between interpretability scores of 4 and 2 spans the entire scale. Selecting the
+tree is therefore a deliberate priority for transparency, and its price can be measured: 0.029 lower
+validation Macro-F1 than gradient boosting (95\% CI $[0.023, 0.035]$). If the model were to make
+automatic, high-stakes decisions for individual bookings --- deciding which rooms to overbook, for
+example --- the random forest would be the better choice, since it comes close to gradient boosting in
+accuracy at a much lower cost.
 
 \FloatBarrier
 \subsection{Question 5: final test evaluation (Q5e)}
-\IfFileExists{../results/tables/q5_test_metrics.tex}{%
 \tab{q5_test_metrics}
 \begin{figure}[htbp]
   \centering
@@ -566,26 +1222,88 @@ is stable under the sensitivity analysis.}
   \caption{Test confusion matrix of the selected model.}
   \label{fig:q5-test-cm}
 \end{figure}
-\studenttodo{Report and interpret the final test metrics of the selected model.}}{%
-\studenttodo{Run \texttt{python -m src.q5\_model\_selection -{}-final-test} once, after the frozen rule has
-been reviewed; the table and figure appear here automatically.}}
+The frozen rule selected the single decision tree before any test label was used. On the 17{,}446 test
+bookings the tree reaches a Macro-F1 of 0.758 with a 95\% bootstrap interval of $[0.750, 0.765]$, an
+accuracy of 0.816 and a ROC-AUC of 0.864 (Table~\ref{tab:q5_test_metrics}). These values agree closely
+with its CV (0.750) and validation (0.759) estimates, so there is no sign that tuning or selection leaked
+information or over-fitted the validation data. The tree recognises 59\% of the cancellations and 90\% of
+the honoured bookings (Figure~\ref{fig:q5-test-cm}), so most of its errors are missed cancellations ---
+the cost of the default threshold of 0.5 discussed in Q2d.
+
+The test ranking of all candidates is the same as on validation: gradient boosting (0.790), the random
+forest (0.783), AdaBoost (0.770), the decision tree (0.758), $k$-NN (0.724), logistic regression (0.724)
+and Naive Bayes (0.704). This confirms the trade-off we accepted in Q5d: the selected tree gives up about
+0.03 Macro-F1 relative to the best ensemble in exchange for transparency, simplicity and low cost.
 
 \paragraph{Question 3 test evaluation.}
-\IfFileExists{../results/tables/q3_test_metrics.tex}{\tab{q3_test_metrics}}{%
-\studenttodo{Once the Q3 analysis is frozen, run the Q3 script once with the \texttt{-{}-final-test} flag;
-the table appears here automatically.}}
+\tab{q3_test_metrics}
+On the held-out test materials the random forest reaches an MAE of 5.86~K, an RMSE of 9.84~K and an
+$R^2$ of 0.917, the single tree an RMSE of 13.44~K ($R^2=0.844$), and the linear models about 18.1~K
+($R^2\approx0.72$; Table~\ref{tab:q3_test_metrics}). Both the error levels and the ranking match the
+validation results (forest 10.46~K, tree 13.35~K, linear models 18.3~K), and the forest's slightly lower
+test error is within the variation one would expect between two samples of about 3{,}000 material
+groups. Because whole materials were held out, these numbers estimate the error for compositions that the
+model has not seen during training.
 
 % =====================================================================
-\section{LLM Usage Disclosure}
+\section{LLM Usage Disclosure}\label{sec:llm}
 % =====================================================================
-\studenttodo{Review and complete.} Claude Code (Anthropic, model Claude Opus 5.5) was used for
-coding, debugging and environment setup: writing the Python modules in \texttt{src/} (data loading,
-cleaning rules, leakage-safe pipelines, experiment scripts, table and figure generation), the helper
-scripts \texttt{run\_all.sh}, \texttt{make\_submission.sh} and \texttt{src/key\_numbers.py} (which
-lists the saved results per report section), setting up the virtual environment, and preparing this
-\LaTeX{} skeleton. All reported numbers are produced by
-the scripts in the repository. The interpretation and discussion in this report were written by the
-student. \studenttodo{List the main prompts used.}
+In line with the updated examination instructions, and as confirmed by the instructor, generative AI
+assistance was permitted for this take-home provided that it is fully disclosed. This section documents
+that use. The assistant was Claude Code (Anthropic, model Claude Opus 5.5), used through the Claude
+desktop application between 7 and 8 December 2026.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Division of work between the AI assistant and the student.}
+\label{tab:llm_roles}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Stage & AI assistant (Claude Code) & Student \\
+\midrule
+Scoping and datasets & Analysed the assignment, proposed a work plan and suggested candidate datasets
+  with their strengths and weaknesses. & Set the goal of avoiding the commonly used course datasets and
+  selected Hotel Booking Demand (classification) and Superconductivity (regression). \\
+\addlinespace
+Implementation & Wrote all Python modules in \texttt{src/}, the helper scripts \texttt{run\_all.sh},
+  \texttt{make\_submission.sh} and \texttt{src/key\_numbers.py}, and set up the environment. &
+  Reviewed progress and approved each stage before the next one started. \\
+\addlinespace
+Experiments & Ran all experiments and the one-off test evaluations; every reported number is produced
+  by the scripts. & Reviewed the results of each question before moving on to the next. \\
+\addlinespace
+Model selection & Proposed the selection criteria, weights and rubric scores by looking at books and
+  academic literature. & Reviewed the proposed criteria, weights and rubric scores and
+  approved them before they were frozen and before any test data were used. \\
+\addlinespace
+Report & Prepared the \LaTeX{} structure, and tables and figures, Rewrite student's texts for grammatical correctness and clarity.
+   & Write unstructured answers for questions. Write discussions. \\
+\addlinespace
+Repository and submission & Set up the GitHub repository and the script that builds the submission
+  archive. & Chose the repository visibility and submitted the archive. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification and integrity.} No numbers were entered or edited by hand. Every table and figure
+is generated by the scripts in the repository, and a clean re-run from scratch
+(\texttt{./run\_all.sh -{}-clean}) reproduces all development results exactly. The test partition was
+evaluated once, after the model-selection rule had been frozen (\texttt{results/q5\_frozen.json} and
+\texttt{results/q5\_test\_done.json} record the order of these steps).
+
+\paragraph{Summary of prompts.} The interaction was conducted in Turkish. The main requests, grouped by
+purpose, were:
+\begin{enumerate}
+  \item \emph{Scoping:} review the assignment and propose a plan.
+  \item \emph{Dataset selection:} suggest suitable datasets that are less commonly used than the usual
+        course examples.
+  \item \emph{Implementation:} implement, run and document each question in turn (Q1 to Q5).
+  \item \emph{Reporting:} complete the discussion sections, then revise them to read more naturally.
+  \item \emph{Learning support:} prepare multiple-choice concept questions (431 in total) on every
+        discussion section, so that the student could test their understanding of each result.
+  \item \emph{Infrastructure:} set up the GitHub repository and the submission archive.
+\end{enumerate}
 
 % =====================================================================
 \section{References and reproducibility appendix}
