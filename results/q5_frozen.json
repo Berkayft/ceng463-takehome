@@ -1,0 +1,279 @@
+{
+  "created": "2026-12-08T14:51:00",
+  "rule": "fit each candidate on the training partition; selected = highest weighted score of min-max normalised criteria; test labels are used only after this file exists",
+  "weights": {
+    "performance": 0.4,
+    "robustness": 0.2,
+    "interpretability": 0.15,
+    "cost": 0.15,
+    "simplicity": 0.1
+  },
+  "interpretability": {
+    "LogReg": 4,
+    "NaiveBayes": 4,
+    "Tree": 4,
+    "kNN": 2,
+    "RandomForest": 2,
+    "AdaBoost": 2,
+    "GradBoost": 2
+  },
+  "simplicity": {
+    "LogReg": 5,
+    "Tree": 5,
+    "kNN": 4,
+    "RandomForest": 4,
+    "NaiveBayes": 3,
+    "AdaBoost": 3,
+    "GradBoost": 3
+  },
+  "candidates": [
+    {
+      "model": "LogReg",
+      "representation": "one-hot + scaled",
+      "params": {
+        "clf__C": 0.1,
+        "clf__class_weight": "balanced"
+      },
+      "cv_f1": 0.7197483480380622,
+      "cv_f1_sd": 0.0055264228990122045,
+      "folds_f1": [
+        0.7250870566194267,
+        0.7143646906884586,
+        0.7190165782081692,
+        0.7132670624574904,
+        0.7270063522167663
+      ]
+    },
+    {
+      "model": "NaiveBayes",
+      "representation": "categorical: continuous binned, counts kept",
+      "params": {
+        "clf__alpha": 0.1,
+        "pre__num__bin__n_bins": 20
+      },
+      "cv_f1": 0.6956801653320719,
+      "cv_f1_sd": 0.006287739186362486,
+      "folds_f1": [
+        0.7022486552290341,
+        0.6906858513342842,
+        0.701057425256006,
+        0.6860192257489584,
+        0.6983896690920768
+      ]
+    },
+    {
+      "model": "kNN",
+      "representation": "one-hot + scaled",
+      "params": {
+        "clf__n_neighbors": 21,
+        "clf__weights": "distance"
+      },
+      "cv_f1": 0.7189975968800869,
+      "cv_f1_sd": 0.004832732303119491,
+      "folds_f1": [
+        0.7261472001867925,
+        0.7186845658108858,
+        0.7213574538499916,
+        0.7114240157718419,
+        0.7173747487809232
+      ]
+    },
+    {
+      "model": "Tree",
+      "representation": "ordinal",
+      "params": {
+        "clf__ccp_alpha": 0.0001,
+        "clf__criterion": "entropy",
+        "clf__max_depth": 12,
+        "clf__min_samples_leaf": 5
+      },
+      "cv_f1": 0.7504577433003738,
+      "cv_f1_sd": 0.010048384686286996,
+      "folds_f1": [
+        0.769180710970812,
+        0.7445805307194326,
+        0.7527443367651792,
+        0.7427564175332998,
+        0.7430267205131459
+      ]
+    },
+    {
+      "model": "RandomForest",
+      "representation": "ordinal",
+      "params": {
+        "clf__max_depth": 20,
+        "clf__max_features": 0.66
+      },
+      "cv_f1": 0.7791876794747326,
+      "cv_f1_sd": 0.007328273967435992,
+      "folds_f1": [
+        0.7907566142993689,
+        0.7712444635791118,
+        0.7845427374002685,
+        0.7735616759880273,
+        0.7758329061068866
+      ]
+    },
+    {
+      "model": "AdaBoost",
+      "representation": "ordinal",
+      "params": {
+        "clf__learning_rate": 1.0,
+        "clf__n_estimators": 383,
+        "clf__estimator__max_depth": 4
+      },
+      "cv_f1": 0.7647275211110771,
+      "cv_f1_sd": 0.00695326888741283,
+      "folds_f1": [
+        0.773975755199361,
+        0.7536307172354767,
+        0.7673817120827642,
+        0.7607399086667985,
+        0.7679095123709848
+      ]
+    },
+    {
+      "model": "GradBoost",
+      "representation": "ordinal",
+      "params": {
+        "clf__learning_rate": 0.05,
+        "clf__n_estimators": 386,
+        "clf__max_depth": 9
+      },
+      "cv_f1": 0.7830840597861165,
+      "cv_f1_sd": 0.006116818630021394,
+      "folds_f1": [
+        0.7930573891016237,
+        0.779793446546625,
+        0.7861269902579289,
+        0.7750409541825588,
+        0.7814015188418462
+      ]
+    }
+  ],
+  "raw_criteria": {
+    "LogReg": {
+      "Fresh CV Macro-F1": 0.7197967221816987,
+      "Robustness (retention)": 0.8982947675399742,
+      "Interpret. (1-5)": 4,
+      "Fit time (s)": 0.5455204169848002,
+      "Predict (ms/1k rows)": 1.7144044468137278,
+      "Simplicity (1-5)": 5
+    },
+    "NaiveBayes": {
+      "Fresh CV Macro-F1": 0.6954152145933508,
+      "Robustness (retention)": 0.7811964111565604,
+      "Interpret. (1-5)": 4,
+      "Fit time (s)": 0.20260416704695672,
+      "Predict (ms/1k rows)": 1.3036106829331304,
+      "Simplicity (1-5)": 3
+    },
+    "kNN": {
+      "Fresh CV Macro-F1": 0.7188627818456126,
+      "Robustness (retention)": 0.9533102741242645,
+      "Interpret. (1-5)": 2,
+      "Fit time (s)": 0.19283625000389293,
+      "Predict (ms/1k rows)": 95.0829559779052,
+      "Simplicity (1-5)": 4
+    },
+    "Tree": {
+      "Fresh CV Macro-F1": 0.7496584740651493,
+      "Robustness (retention)": 0.8653618980218594,
+      "Interpret. (1-5)": 4,
+      "Fit time (s)": 0.5485717499977909,
+      "Predict (ms/1k rows)": 1.4273902314260156,
+      "Simplicity (1-5)": 5
+    },
+    "RandomForest": {
+      "Fresh CV Macro-F1": 0.7780913649815278,
+      "Robustness (retention)": 0.8629662581844265,
+      "Interpret. (1-5)": 2,
+      "Fit time (s)": 15.580802750017028,
+      "Predict (ms/1k rows)": 14.062848732691755,
+      "Simplicity (1-5)": 4
+    },
+    "AdaBoost": {
+      "Fresh CV Macro-F1": 0.7616089934243406,
+      "Robustness (retention)": 0.8718197033996022,
+      "Interpret. (1-5)": 2,
+      "Fit time (s)": 20.789643249998335,
+      "Predict (ms/1k rows)": 7.9796061580218085,
+      "Simplicity (1-5)": 3
+    },
+    "GradBoost": {
+      "Fresh CV Macro-F1": 0.7823365103737012,
+      "Robustness (retention)": 0.8548162122692229,
+      "Interpret. (1-5)": 2,
+      "Fit time (s)": 45.177263833000325,
+      "Predict (ms/1k rows)": 9.196539778389642,
+      "Simplicity (1-5)": 3
+    }
+  },
+  "normalised_criteria": {
+    "LogReg": {
+      "performance": 0.28050096779458744,
+      "robustness": 0.6803540073084434,
+      "interpretability": 1.0,
+      "cost": 0.8727810043700941,
+      "simplicity": 1.0
+    },
+    "NaiveBayes": {
+      "performance": 0.0,
+      "robustness": 0.0,
+      "interpretability": 1.0,
+      "cost": 0.9954721245091909,
+      "simplicity": 0.0
+    },
+    "kNN": {
+      "performance": 0.26975630128103095,
+      "robustness": 1.0,
+      "interpretability": 0.0,
+      "cost": 0.5,
+      "simplicity": 0.5
+    },
+    "Tree": {
+      "performance": 0.6240502857765822,
+      "robustness": 0.4890105039423351,
+      "interpretability": 1.0,
+      "cost": 0.8936258961836332,
+      "simplicity": 1.0
+    },
+    "RandomForest": {
+      "performance": 0.9511610434006769,
+      "robustness": 0.47509157959698833,
+      "interpretability": 0.0,
+      "cost": 0.3203213389186141,
+      "simplicity": 0.5
+    },
+    "AdaBoost": {
+      "performance": 0.7615369540539422,
+      "robustness": 0.5265310456720541,
+      "interpretability": 0.0,
+      "cost": 0.35994156951881595,
+      "simplicity": 0.0
+    },
+    "GradBoost": {
+      "performance": 1.0,
+      "robustness": 0.4277389388818536,
+      "interpretability": 0.0,
+      "cost": 0.27227666520145477,
+      "simplicity": 0.0
+    }
+  },
+  "weighted_score": {
+    "LogReg": 0.6291883392350377,
+    "NaiveBayes": 0.29932081867637855,
+    "kNN": 0.43290252051241224,
+    "Tree": 0.7314660995266447,
+    "RandomForest": 0.5735309341174604,
+    "AdaBoost": 0.46391222618380995,
+    "GradBoost": 0.5263892875565889
+  },
+  "selected": "Tree",
+  "code_sha256": {
+    "q5_model_selection.py": "5a21bfa4ed6ac0fe68388f91c642fa429a0a038f270ec7bb2abe8467cef16c1c",
+    "models.py": "c6fa70b6948f925a83a330bf559f455cb85208b95ea65e69b102e677c03e754a",
+    "preprocess.py": "94fd34f3bd658491d9d082b5db40999d167af461e32ce69066f19e599073b66f",
+    "data.py": "e0b754263c438265da6be7c90b0158c27231dbc51765dc1af9a594c87a52dbf9"
+  }
+}

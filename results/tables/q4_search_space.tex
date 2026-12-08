@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Question 4 search spaces (ordinal-coded categoricals; 5-fold stratified CV on the training partition, seed 42; selection metric Macro-F1). AdaBoost uses the SAMME algorithm with decision-tree base learners; gradient boosting uses log-loss. The boosting depth grids were widened whenever a run selected the largest depth in the grid (AdaBoost: 4--5 added; gradient boosting: 7, then 9 added); selection remained CV-only.}
+\label{tab:q4_search_space}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{7cm}}
+\toprule
+Model & Hyperparameter & Values \\
+\midrule
+Decision tree & criterion & gini, entropy \\
+Decision tree & max\_depth & 3, 5, 8, 12, 16, 20, None \\
+Decision tree & min\_samples\_leaf & 1, 5, 20, 50, 100 \\
+Decision tree & ccp\_alpha & 0.0, 0.0001, 0.0003, 0.001 \\
+Random forest & max\_depth & 10, 20, None \\
+Random forest & max\_features & sqrt, 0.33, 0.66, 1.0 \\
+Random forest & n\_estimators & 200 (fixed; 1 to 500 studied separately) \\
+AdaBoost & base-tree max\_depth & 1, 2, 3, 4, 5 \\
+AdaBoost & learning\_rate & 0.1, 0.5, 1.0 \\
+AdaBoost & n\_estimators & 1 to 400 (every round) \\
+Gradient boosting & base-tree max\_depth & 2, 3, 5, 7, 9 \\
+Gradient boosting & learning\_rate & 0.05, 0.1, 0.3 \\
+Gradient boosting & n\_estimators & 1 to 400 (every round) \\
+\bottomrule
+\end{tabular}
+\end{table}

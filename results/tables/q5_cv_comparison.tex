@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Frozen candidates on fresh folds: 2x5-fold repeated stratified CV (seed 2026, different from the tuning folds) on the training partition, Macro-F1. Tuning CV: mean score on the folds used for tuning (optimistically biased by the selection). Paired diff.: mean and SD over the 10 shared folds of the difference to the best candidate (GradBoost).}
+\label{tab:q5_cv_comparison}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{2.2cm}rrrrrrr}
+\toprule
+Model & Family & Tuning CV & Fresh CV mean & sd & min & max & Paired diff. vs best & sd of diff. \\
+\midrule
+LogReg & linear & 0.7197 & 0.7198 & 0.0039 & 0.7149 & 0.7272 & -0.0625 & 0.0047 \\
+NaiveBayes & probabilistic & 0.6957 & 0.6954 & 0.0048 & 0.6894 & 0.7061 & -0.0869 & 0.0052 \\
+kNN & instance-based & 0.7190 & 0.7189 & 0.0041 & 0.7122 & 0.7265 & -0.0635 & 0.0033 \\
+Tree & single tree & 0.7505 & 0.7497 & 0.0050 & 0.7394 & 0.7575 & -0.0327 & 0.0066 \\
+RandomForest & ensemble (bagging) & 0.7792 & 0.7781 & 0.0054 & 0.7708 & 0.7877 & -0.0042 & 0.0031 \\
+AdaBoost & ensemble (boosting) & 0.7647 & 0.7616 & 0.0076 & 0.7506 & 0.7749 & -0.0207 & 0.0050 \\
+GradBoost & ensemble (boosting) & 0.7831 & 0.7823 & 0.0066 & 0.7697 & 0.7916 & 0.0000 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,11 @@
+Model,Representation,Hyperparameter,Values
+LogReg,one-hot + scaled,C,"0.001, 0.01, 0.1, 1.0, 10.0, 100.0"
+LogReg,one-hot + scaled,class_weight,"None, balanced"
+NaiveBayes,categorical: all numerics binned,n_bins,"5, 10, 20"
+NaiveBayes,categorical: all numerics binned,alpha,"0.01, 0.1, 1.0, 10.0"
+NaiveBayes,"categorical: continuous binned, counts kept",n_bins,"5, 10, 20"
+NaiveBayes,"categorical: continuous binned, counts kept",alpha,"0.01, 0.1, 1.0, 10.0"
+NaiveBayes,gaussian: scaled numerics + one-hot,var_smoothing,"1e-09, 1e-06, 0.001, 0.1"
+kNN,one-hot + scaled,n_neighbors,"5, 11, 21, 41, 81"
+kNN,one-hot + scaled,weights,"uniform, distance"
+Dummy,none,strategy,most_frequent

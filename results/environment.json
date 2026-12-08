@@ -1,0 +1,13 @@
+{
+  "python": "3.12.13",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu": "Apple M5",
+  "logical_cpus": "10",
+  "ram_gb": 16.0,
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2"
+}

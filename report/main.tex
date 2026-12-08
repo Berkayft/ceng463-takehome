@@ -1,0 +1,617 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{pdflscape}
+\usepackage{seqsplit}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/figures/}}
+\newcommand{\tab}[1]{\input{../results/tables/#1.tex}}
+% Red markers for text the student must write (LLM use is not permitted for interpretation).
+\newcommand{\studenttodo}[1]{\textcolor{red}{\textbf{[TODO (student):} #1\textbf{]}}}
+
+\title{CENG 463 -- Machine Learning\\Take-Home Midterm Report}
+\author{Berkay Fehmi Tekin \\ Student ID: 300201090}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Repository:} \studenttodo{public GitHub/Colab link}
+
+% =====================================================================
+\section{Introduction, research questions, and datasets}
+% =====================================================================
+\studenttodo{Motivation and the research questions of the study, in your own words.}
+
+\paragraph{Classification dataset (Questions 1, 2, 4, 5).}
+Hotel Booking Demand \cite{antonio2019}: bookings of a city hotel and a resort hotel in Portugal with
+arrival dates between July 2015 and August 2017. Target: \texttt{is\_canceled} (binary).
+The raw file has 119{,}390 rows and 32 columns; after the label-agnostic cleaning of
+Section~\ref{sec:audit}, 87{,}228 rows remain. Models use 15 numeric and 11 categorical features.
+Source: TidyTuesday mirror of the original data (SHA-256 recorded in the repository).
+
+\paragraph{Regression dataset (Question 3).}
+Superconductivity data \cite{hamidieh2018} (UCI Machine Learning Repository, id 464): 21{,}263 rows,
+one per measured superconductor, with 81 numeric features derived from the chemical formula
+(statistics of eight elemental properties) and the critical temperature $T_c$ in kelvin as the
+continuous target. The accompanying \texttt{unique\_m.csv} gives each row's chemical formula; it is
+used only to group repeated materials and to analyse residuals, never as a model input.
+
+% =====================================================================
+\section{Data audit, preprocessing, and leakage controls}\label{sec:audit}
+% =====================================================================
+\FloatBarrier
+\subsection{Audit (Q1a)}
+\tab{q1_audit_table}
+\tab{q1_anomalies}
+\tab{q1_cleaning_log}
+\tab{q1_class_distribution}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{q1_class_distribution.pdf}
+  \caption{Class distribution before and after cleaning.}
+  \label{fig:q1-class}
+\end{figure}
+
+\tab{q1_problematic_predictors}
+
+\studenttodo{Describe domain, feature types and class distribution; discuss missing values,
+duplicates (31{,}994 exact duplicates; largest group 180 identical rows), anomalous values and the
+problematic predictors in Table~\ref{tab:q1_problematic_predictors}. Justify each exclusion.
+Note: 120 groups of identical feature vectors in the training partition carry both labels (282 rows).}
+
+\FloatBarrier
+\subsection{Partitions: stratified versus random sampling (Q1b)}
+\tab{q1_partitions}
+\tab{q1_split_simulation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{q1_split_simulation.pdf}
+  \caption{Deviation of the validation partition's class share (target) and of a rare covariate
+  (\texttt{deposit\_type = Non Refund}) from the full-sample value over 1{,}000 repeated splits.}
+  \label{fig:q1-split}
+\end{figure}
+
+\studenttodo{Justify the 60/20/20 design; interpret the deviations; discuss when stratified and when
+random sampling can fail (small samples, rare covariates, temporal order, grouped/duplicated rows).}
+
+\FloatBarrier
+\subsection{Leakage-safe preprocessing (Q1c)}
+\tab{q1_preprocessing_by_family}
+\tab{q1_unknown_categories}
+
+\studenttodo{Explain the pipeline and why each transformation is (ir)relevant for each model family.}
+
+\FloatBarrier
+\subsection{Controlled leakage demonstration (Q1d)}
+\tab{q1_leakage_demo}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{q1_leakage_demo.pdf}
+  \caption{Cross-validated versus validation Macro-F1 for each VALID/INVALID pair.
+  INVALID procedures are for demonstration only.}
+  \label{fig:q1-leak}
+\end{figure}
+
+\studenttodo{For each INVALID procedure, explain the mechanism, the size of the apparent gain, and why
+it is untrustworthy. Note that pair A' is perfect on validation too: a held-out split cannot reveal a
+leak that is present in every partition.}
+
+\FloatBarrier
+\subsection{Experimental protocol and failure modes (Q1e)}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=9mm,
+              inner sep=3pt, text width=4.0cm},
+  data/.style={box, fill=blue!6},
+  lock/.style={box, fill=red!8, draw=red!60!black},
+  proc/.style={box, fill=gray!8},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  % three columns: training (x=0), validation (x=5.6), test (x=11.2)
+  \node[data] (raw)     at (0, 0)     {Raw CSV\\119{,}390 rows};
+  \node[proc] (clean)   at (5.6, 0)   {Label-agnostic cleaning\\(duplicates, invalid rows)};
+  \node[data] (cleaned) at (11.2, 0)  {Cleaned data\\87{,}228 rows};
+  \node[proc] (split)   at (5.6,-1.7) {Stratified 60/20/20 split\\seed 42};
+  \node[data] (train)   at (0, -3.4)  {Train\\52{,}336 rows};
+  \node[data] (val)     at (5.6,-3.4) {Validation\\17{,}446 rows};
+  \node[lock] (test)    at (11.2,-3.4){Test (locked)\\17{,}446 rows};
+  \node[proc] (cv)      at (0, -5.2)  {5-fold stratified CV\\per fold: impute $\rightarrow$\\encode/scale $\rightarrow$ model};
+  \node[proc] (select)  at (0, -7.0)  {Select hyperparameters\\by mean CV Macro-F1};
+  \node[proc] (diag)    at (5.6,-5.2) {Refit on train; on validation:\\errors, importance,
+                                       robustness, bootstrap};
+  \node[proc] (freeze)  at (5.6,-7.0) {Freeze candidates and\\selection rule (Q5d)};
+  \node[lock] (final)   at (11.2,-7.0){Single final evaluation\\of frozen candidates (Q5e)};
+  \draw[arr] (raw) -- (clean);
+  \draw[arr] (clean) -- (cleaned);
+  \draw[arr] (cleaned.south) -- ++(0,-0.45) -| (split.north);
+  \draw[arr] (split.west) -| (train.north);
+  \draw[arr] (split) -- (val);
+  \draw[arr] (split.east) -| (test.north);
+  \draw[arr] (train) -- (cv);
+  \draw[arr] (cv) -- (select);
+  \draw[arr] (select.east) -- ++(0.35,0) |- (diag.west);
+  \draw[arr] (val) -- (diag);
+  \draw[arr] (diag) -- (freeze);
+  \draw[arr] (freeze) -- (final);
+  \draw[arr] (test) -- (final);
+\end{tikzpicture}
+\caption{Experimental protocol. All learned transformations are fitted inside the training folds;
+the test partition is used once, after all choices are frozen.}
+\label{fig:protocol}
+\end{figure}
+
+\tab{q1_temporal_check}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{q1_monthly_cancellation.pdf}
+  \caption{Cancellation rate and number of bookings by arrival month (training partition).}
+  \label{fig:q1-monthly}
+\end{figure}
+
+\studenttodo{Explain at least three failure modes that would invalidate results even though the code
+runs, using the evidence above (e.g. duplicates across folds, post-outcome features, temporal drift,
+data-collection artefacts such as the country field).}
+
+\FloatBarrier
+\subsection{Question 3: regression data audit and partitions (Q3a)}
+\tab{q3_audit_summary}
+\tab{q3_partitions}
+\tab{q3_group_leak}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{q3_target_distribution.pdf}
+  \caption{Distribution of the critical temperature on the original and on a log scale
+  (training partition).}
+  \label{fig:q3-target}
+\end{figure}
+
+\tab{q3_target_corr}
+\tab{q3_top_corr_pairs}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{q3_correlation_heatmap.pdf}
+  \caption{Absolute correlations between the 81 predictors, ordered by hierarchical clustering
+  (training partition).}
+  \label{fig:q3-corr}
+\end{figure}
+
+\tab{q3_outliers}
+
+\studenttodo{Discuss missing data, the skewed target, groups of highly correlated predictors, outliers,
+repeated materials and why the partitions and CV are grouped (Table~\ref{tab:q3_group_leak}).}
+
+% =====================================================================
+\section{Methods and experimental design (Questions 1--5)}
+% =====================================================================
+\FloatBarrier
+\subsection{Question 2: fundamental classifiers}
+All candidates use the Q1 partitions and features, and the same CV folds.
+\begin{itemize}
+  \item \textbf{Dummy}: majority class (\texttt{most\_frequent}).
+  \item \textbf{Logistic regression}: one-hot categoricals (rare/unseen levels shared), median-imputed
+        and standardised numerics; L2 penalty, \texttt{lbfgs}.
+  \item \textbf{Naive Bayes}: three representations compared as a hyperparameter:
+        (i) Categorical NB with every numeric feature quantile-binned,
+        (ii) Categorical NB with continuous features binned and count features kept as values
+        0/1/2/3+, (iii) Gaussian NB on standardised numerics and one-hot categoricals.
+        Categorical codes reserve 0 for levels unseen in training.
+  \item \textbf{k-NN}: same one-hot/standardised representation as logistic regression, Euclidean
+        distance, brute-force search.
+\end{itemize}
+\studenttodo{Justify each representation choice, in particular which Naive Bayes variant is
+appropriate for mixed numeric/categorical data and why.}
+
+\FloatBarrier
+\subsection{Question 3: regression models}
+\begin{itemize}
+  \item \textbf{Dummy}: predicts the training mean.
+  \item \textbf{OLS}, \textbf{Ridge}, \textbf{Lasso}: standardisation inside the pipeline, then
+        linear regression with no, L2 or L1 penalty.
+  \item \textbf{Decision tree} and \textbf{random forest} (200 trees) regressors on the raw features
+        (no scaling needed for threshold splits).
+  \item Complexity study: tree depth 1--25; polynomial degree 1--5 on the 10 predictors selected by
+        univariate F-test inside each fold; learning curves for OLS and the tuned forest.
+\end{itemize}
+\studenttodo{Justify the model choices and the grouped validation design.}
+
+\FloatBarrier
+\subsection{Question 4: trees and ensembles}
+All tree models use the Q1 features with categoricals as ordinal codes (rare and unseen levels share a
+code) and median-imputed numerics without scaling; they share the Q2 CV folds and selection metric.
+\begin{itemize}
+  \item \textbf{Decision tree}: Gini vs entropy, maximum depth, minimum samples per leaf and
+        cost-complexity pruning (\texttt{ccp\_alpha}).
+  \item \textbf{Random forest}: maximum depth and features per split with 200 trees; the number of trees
+        (1--500) and the effect of feature randomisation on tree correlation are studied on the validation
+        partition without feeding back into tuning.
+  \item \textbf{AdaBoost} (SAMME, decision-tree base learners) and \textbf{gradient boosting} (log-loss):
+        base-tree depth and learning rate; each configuration is fitted once per fold with 400 rounds
+        and scored after every round, so the number of rounds is chosen by CV as well.
+  \item Reference: the Q2 configuration with the highest CV Macro-F1 (logistic regression).
+\end{itemize}
+\studenttodo{Justify the tree-model design (e.g.\ ordinal codes for nominal features and their
+consequences for split interpretability).}
+
+\FloatBarrier
+\subsection{Question 5: robustness, comparison and selection}
+\begin{itemize}
+  \item Candidates: the seven finalized configurations of Questions 2 and 4 (logistic regression, Naive
+        Bayes, k-NN, decision tree, random forest, AdaBoost, gradient boosting), unchanged.
+  \item CV comparison on fresh folds: 2$\times$5-fold repeated stratified CV with a seed different from
+        the tuning folds, so that the comparison is not the same data that selected the configurations.
+  \item Robustness: each feature value of each validation booking is set to missing with probability
+        0.1--0.4 at prediction time (three masks per level, identical for all models).
+  \item Uncertainty: paired percentile bootstrap of Macro-F1 differences on validation predictions.
+  \item Selection: weighted sum of min-max normalised criteria; the weights and rubric scores are fixed
+        in \texttt{src/q5\_model\_selection.py} and written to \texttt{results/q5\_frozen.json} before the
+        single test evaluation, which the script refuses to repeat.
+\end{itemize}
+\studenttodo{Justify the corruption scenario, the bootstrap sampling unit and the selection design.}
+
+% =====================================================================
+\section{Validation scheme, tuning grids, random seeds, and computing environment}
+% =====================================================================
+\begin{itemize}
+  \item Partitions: stratified 60/20/20 train/validation/test, \texttt{random\_state = 42};
+        partition labels saved in \texttt{results/splits/split\_seed42.csv}.
+  \item Hyperparameter selection: 5-fold stratified CV inside the training partition
+        (\texttt{shuffle=True}, \texttt{random\_state = 42}); selection metric: Macro-F1.
+  \item Categorical levels with fewer than 20 training occurrences, and unseen levels, map to a
+        shared ``infrequent'' level.
+  \item Environment: see \texttt{results/environment.txt} (Apple M5, 10 logical CPUs, 16 GB RAM,
+        Python 3.12, scikit-learn 1.9.1).
+  \item Tuning grids: Table~\ref{tab:q2_search_space} (Question 2), Table~\ref{tab:q3_search_space} (Question 3), Table~\ref{tab:q4_search_space} (Question 4).
+  \item k-NN distance computations are chunked at 256 MB per worker (scikit-learn
+        \texttt{working\_memory=256}) so that four parallel workers fit in 16 GB of RAM.
+\end{itemize}
+\tab{q2_search_space}
+\tab{q3_search_space}
+\tab{q4_search_space}
+
+% =====================================================================
+\section{Results and interpretation}
+% =====================================================================
+\FloatBarrier
+\subsection{Question 2: tuning and validation results (Q2a--c)}
+\tab{q2_best_configs}
+\tab{q2_nb_representations}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q2_tuning_curves.pdf}
+  \caption{Mean 5-fold CV Macro-F1 across each search space (dashed: mean score on the fitting folds;
+  not computed for k-NN).}
+  \label{fig:q2-tuning}
+\end{figure}
+
+\tab{q2_val_metrics}
+\tab{q2_per_class}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q2_confusion_matrices.pdf}
+  \caption{Validation confusion matrices (counts and row percentages).}
+  \label{fig:q2-cm}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{q2_roc_pr_curves.pdf}
+  \caption{Validation ROC and precision-recall curves for p(cancelled). Dotted lines: chance level.}
+  \label{fig:q2-roc}
+\end{figure}
+
+\studenttodo{Compare the classifiers; relate differences to model assumptions and representation;
+identify which measure is most useful for this dataset and why.}
+
+\FloatBarrier
+\subsection{Question 2: class imbalance (Q2d)}
+\tab{q2_imbalance}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\linewidth]{q2_threshold_curves.pdf}
+  \caption{Out-of-fold Macro-F1 on the training partition as a function of the decision threshold
+  (dots: maximum). The dotted line is the default threshold 0.5.}
+  \label{fig:q2-threshold}
+\end{figure}
+
+\studenttodo{Discuss class-wise errors, the effect of each intervention, and whether aggregate accuracy
+conceals important failures.}
+
+\FloatBarrier
+\subsection{Question 3: regression results (Q3b--d)}
+\tab{q3_val_metrics}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{q3_complexity_curves.pdf}
+  \caption{Complexity curves (mean RMSE over GroupKFold training and validation folds; band:
+  $\pm1$ SD over folds).}
+  \label{fig:q3-complexity}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{q3_learning_curves.pdf}
+  \caption{Learning curves for OLS and the tuned random forest.}
+  \label{fig:q3-learning}
+\end{figure}
+
+\studenttodo{Explain under- and over-fitting in these curves with the bias--variance framework.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q3_regularisation.pdf}
+  \caption{Left: CV RMSE against the regularisation strength (dotted: lowest CV RMSE; dashed:
+  one-standard-error alpha). Middle/right:
+  coefficient paths on standardised predictors; coloured lines are the most tightly correlated
+  predictor cluster, the black step line counts non-zero Lasso coefficients.}
+  \label{fig:q3-reg}
+\end{figure}
+
+\tab{q3_regularisation_summary}
+\tab{q3_cluster_coefs}
+
+\studenttodo{Compare shrinkage and sparsity of Ridge and Lasso and explain the effect of the highly
+correlated predictors (coefficient instability, which member of a cluster Lasso keeps).}
+
+\FloatBarrier
+\subsection{Question 4: model comparison (Q4a, Q4e)}
+\tab{q4_comparison}
+
+\studenttodo{Compare predictive performance against training and inference cost, including the
+logistic-regression reference.}
+
+\FloatBarrier
+\subsection{Question 4: single decision tree (Q4b)}
+\tab{q4_tree_criteria}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_tree_tuning.pdf}
+  \caption{Decision tree: CV (solid) and training-fold (dashed) Macro-F1 when one complexity control is
+  varied and the others are held at the best values for that criterion.}
+  \label{fig:q4-tree-tuning}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_small_tree.pdf}
+  \caption{A depth-3 tree fitted on the training partition (for interpretation only; class proportions
+  shown per node). Categorical thresholds refer to ordinal codes; Table~\ref{tab:q4_tree_paths}
+  translates them.}
+  \label{fig:q4-small-tree}
+\end{figure}
+
+\tab{q4_tree_paths}
+
+\studenttodo{Compare Gini and entropy; interpret at least three decision paths.}
+
+\FloatBarrier
+\subsection{Question 4: random forest (Q4c)}
+\tab{q4_rf_grid}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_rf_behaviour.pdf}
+  \caption{Random forest. Left: CV and training-fold Macro-F1 by depth and features per split. Middle:
+  Macro-F1 of the first $k$ trees of a 500-tree forest. Right: tree correlation, single-tree and forest
+  Macro-F1 on the validation partition as feature randomisation varies.}
+  \label{fig:q4-rf}
+\end{figure}
+
+\tab{q4_rf_correlation}
+
+\studenttodo{Explain how bagging and random feature selection affect variance and tree correlation,
+using the training/validation behaviour above.}
+
+\FloatBarrier
+\subsection{Question 4: boosting (Q4d)}
+\tab{q4_boosting_grid}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_boosting_curves.pdf}
+  \caption{Mean CV Macro-F1 against the number of boosting rounds for each learning rate at the selected
+  base-tree depth (dashed: training rows for the selected learning rate; dotted line: selected number of
+  rounds).}
+  \label{fig:q4-boosting}
+\end{figure}
+
+\studenttodo{Explain sequential error correction versus independent bagged learners, and the
+interaction between the number of rounds and the learning rate.}
+
+\FloatBarrier
+\subsection{Question 4: feature importance (Q4e)}
+\tab{q4_importance}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_importance.pdf}
+  \caption{Built-in versus permutation importance on the validation partition (each scaled to its
+  largest value; error bars: SD over shuffles).}
+  \label{fig:q4-importance}
+\end{figure}
+
+\tab{q4_noise_importance}
+\tab{q4_grouped_permutation}
+
+\studenttodo{Cross-check built-in and permutation importance and explain at least two cases in which
+importance is misleading (Tables~\ref{tab:q4_noise_importance} and~\ref{tab:q4_grouped_permutation}).}
+
+% =====================================================================
+\section{Error analysis, robustness, uncertainty, and limitations}
+% =====================================================================
+\FloatBarrier
+\subsection{Question 2: validation error analysis (Q2e)}
+\tab{q2_error_by_segment}
+
+\studenttodo{Categorise the error patterns of the finalized candidate, connect them to input
+characteristics, and propose concrete improvements (without looking at test labels).}
+
+\begin{landscape}
+\tab{q2_error_examples}
+\end{landscape}
+
+\FloatBarrier
+\subsection{Question 3: validation residuals (Q3e)}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{q3_residual_plots.pdf}
+  \caption{Validation predictions against actual values and residuals against predictions for the
+  best linear model and the model with the lowest CV RMSE.}
+  \label{fig:q3-residuals}
+\end{figure}
+
+\tab{q3_large_residuals}
+\tab{q3_residuals_by_segment}
+
+\studenttodo{Interpret MAE, RMSE and $R^2$ in kelvin; investigate the large residuals and explain what
+the residual patterns suggest.}
+
+\FloatBarrier
+\subsection{Question 5: robustness to missing fields (Q5b)}
+\tab{q5_robustness}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{q5_robustness.pdf}
+  \caption{Validation Macro-F1 against the share of feature values missing at prediction time (error bars:
+  SD over three masks).}
+  \label{fig:q5-robustness}
+\end{figure}
+
+\studenttodo{Interpret how each model degrades and why (imputation, reliance on few strong features).}
+
+\FloatBarrier
+\subsection{Question 5: uncertainty of model differences (Q5c)}
+\tab{q5_bootstrap}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_bootstrap.pdf}
+  \caption{Bootstrap distributions of Macro-F1 differences (dashed: 95\% percentile interval).}
+  \label{fig:q5-bootstrap}
+\end{figure}
+
+\studenttodo{State what the intervals permit and do not permit you to conclude (sampling unit, single
+validation split, dependence between bookings, no correction for multiple comparisons).}
+
+\FloatBarrier
+\subsection{Limitations and threats to validity}
+\studenttodo{Discuss the limitations and threats to validity of the full study (Q5e).}
+
+% =====================================================================
+\section{Final model-selection rationale and test-set evaluation}
+% =====================================================================
+\FloatBarrier
+\subsection{Question 5: cross-validation comparison of the candidates (Q5a)}
+\tab{q5_cv_comparison}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{q5_cv_comparison.pdf}
+  \caption{Macro-F1 per fold of the fresh repeated CV (crosses: mean of the tuning CV).}
+  \label{fig:q5-cv}
+\end{figure}
+
+\studenttodo{Compare means and fold-to-fold variation.}
+
+\FloatBarrier
+\subsection{Question 5: multi-criteria selection (Q5d)}
+\tab{q5_criteria_raw}
+\tab{q5_selection}
+\tab{q5_weight_schemes}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_weight_sensitivity.pdf}
+  \caption{Left: weighted score as the weight on performance varies (dotted: frozen weight). Right: share of
+  10,000 random weight vectors for which each candidate has the highest score.}
+  \label{fig:q5-weights}
+\end{figure}
+
+\studenttodo{Justify the weights and the interpretability/simplicity scores, and discuss whether the choice
+is stable under the sensitivity analysis.}
+
+\FloatBarrier
+\subsection{Question 5: final test evaluation (Q5e)}
+\IfFileExists{../results/tables/q5_test_metrics.tex}{%
+\tab{q5_test_metrics}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\linewidth]{q5_test_confusion.pdf}
+  \caption{Test confusion matrix of the selected model.}
+  \label{fig:q5-test-cm}
+\end{figure}
+\studenttodo{Report and interpret the final test metrics of the selected model.}}{%
+\studenttodo{Run \texttt{python -m src.q5\_model\_selection -{}-final-test} once, after the frozen rule has
+been reviewed; the table and figure appear here automatically.}}
+
+\paragraph{Question 3 test evaluation.}
+\IfFileExists{../results/tables/q3_test_metrics.tex}{\tab{q3_test_metrics}}{%
+\studenttodo{Once the Q3 analysis is frozen, run the Q3 script once with the \texttt{-{}-final-test} flag;
+the table appears here automatically.}}
+
+% =====================================================================
+\section{LLM Usage Disclosure}
+% =====================================================================
+\studenttodo{Review and complete.} Claude Code (Anthropic, model Claude Opus 5.5) was used for
+coding, debugging and environment setup: writing the Python modules in \texttt{src/} (data loading,
+cleaning rules, leakage-safe pipelines, experiment scripts, table and figure generation), the helper
+scripts \texttt{run\_all.sh}, \texttt{make\_submission.sh} and \texttt{src/key\_numbers.py} (which
+lists the saved results per report section), setting up the virtual environment, and preparing this
+\LaTeX{} skeleton. All reported numbers are produced by
+the scripts in the repository. The interpretation and discussion in this report were written by the
+student. \studenttodo{List the main prompts used.}
+
+% =====================================================================
+\section{References and reproducibility appendix}
+% =====================================================================
+\begin{verbatim}
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m src.q1_data_leakage
+.venv/bin/python -m src.q2_classification
+.venv/bin/python -m src.q3_regression
+.venv/bin/python -m src.q4_trees_ensembles
+.venv/bin/python -m src.q5_model_selection
+# once, at the end, after all choices are frozen:
+.venv/bin/python -m src.q3_regression --final-test
+.venv/bin/python -m src.q5_model_selection --final-test
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{antonio2019} N.~Antonio, A.~de~Almeida, L.~Nunes.
+  Hotel booking demand datasets. \emph{Data in Brief}, 22:41--49, 2019.
+  doi:10.1016/j.dib.2018.11.126.
+\bibitem{hamidieh2018} K.~Hamidieh. A data-driven statistical model for predicting the critical
+  temperature of a superconductor. \emph{Computational Materials Science}, 154:346--354, 2018.
+  doi:10.1016/j.commatsci.2018.07.052.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python.
+  \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

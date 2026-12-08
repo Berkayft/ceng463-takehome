@@ -1,0 +1,241 @@
+{
+  "cv_comparison": [
+    {
+      "Model": "LogReg",
+      "Family": "linear",
+      "Tuning CV": 0.7197483480380622,
+      "Fresh CV mean": 0.7197967221816987,
+      "sd": 0.003939151246083107,
+      "min": 0.7149180827527131,
+      "max": 0.7272185038721333,
+      "Paired diff. vs best": -0.06253978819200262,
+      "sd of diff.": 0.004726963145542412
+    },
+    {
+      "Model": "NaiveBayes",
+      "Family": "probabilistic",
+      "Tuning CV": 0.6956801653320719,
+      "Fresh CV mean": 0.6954152145933508,
+      "sd": 0.0048330267330781275,
+      "min": 0.6894483986883699,
+      "max": 0.7060845303923253,
+      "Paired diff. vs best": -0.08692129578035043,
+      "sd of diff.": 0.0051781090949225405
+    },
+    {
+      "Model": "kNN",
+      "Family": "instance-based",
+      "Tuning CV": 0.7189975968800869,
+      "Fresh CV mean": 0.7188627818456126,
+      "sd": 0.004079509162178879,
+      "min": 0.7121538636493939,
+      "max": 0.726455093587101,
+      "Paired diff. vs best": -0.06347372852808857,
+      "sd of diff.": 0.003298566446701975
+    },
+    {
+      "Model": "Tree",
+      "Family": "single tree",
+      "Tuning CV": 0.7504577433003738,
+      "Fresh CV mean": 0.7496584740651493,
+      "sd": 0.0049972351138923374,
+      "min": 0.7394324764083811,
+      "max": 0.7575093318376772,
+      "Paired diff. vs best": -0.03267803630855182,
+      "sd of diff.": 0.006559276234173724
+    },
+    {
+      "Model": "RandomForest",
+      "Family": "ensemble (bagging)",
+      "Tuning CV": 0.7791876794747326,
+      "Fresh CV mean": 0.7780913649815278,
+      "sd": 0.0054250995292619035,
+      "min": 0.7708011820787055,
+      "max": 0.7877265213547073,
+      "Paired diff. vs best": -0.004245145392173366,
+      "sd of diff.": 0.003124855428570923
+    },
+    {
+      "Model": "AdaBoost",
+      "Family": "ensemble (boosting)",
+      "Tuning CV": 0.7647275211110771,
+      "Fresh CV mean": 0.7616089934243406,
+      "sd": 0.007559121893876243,
+      "min": 0.7505528902446079,
+      "max": 0.7748535118803273,
+      "Paired diff. vs best": -0.020727516949360446,
+      "sd of diff.": 0.00495331540494529
+    },
+    {
+      "Model": "GradBoost",
+      "Family": "ensemble (boosting)",
+      "Tuning CV": 0.7830840597861165,
+      "Fresh CV mean": 0.7823365103737012,
+      "sd": 0.0065648223603134844,
+      "min": 0.7697203908946111,
+      "max": 0.7916252720306158,
+      "Paired diff. vs best": 0.0,
+      "sd of diff.": 0.0
+    }
+  ],
+  "val_f1": {
+    "LogReg": 0.7176533759618777,
+    "NaiveBayes": 0.6980475325084503,
+    "kNN": 0.7202503644497247,
+    "Tree": 0.7591963788809208,
+    "RandomForest": 0.7845800962396008,
+    "AdaBoost": 0.7710143716728097,
+    "GradBoost": 0.7882486002032953
+  },
+  "robustness": [
+    {
+      "Model": "LogReg",
+      "Clean": 0.7176533759618777,
+      "10% missing": 0.6880943118417916,
+      "20% missing": 0.6564881433415156,
+      "30% missing": 0.6298892000654814,
+      "40% missing": 0.6041854348870218,
+      "Mean retention": 0.8982947675399742
+    },
+    {
+      "Model": "NaiveBayes",
+      "Clean": 0.6980475325084503,
+      "10% missing": 0.6420461161121546,
+      "20% missing": 0.5780876558136878,
+      "30% missing": 0.51389397974697,
+      "40% missing": 0.4472211571763626,
+      "Mean retention": 0.7811964111565604
+    },
+    {
+      "Model": "kNN",
+      "Clean": 0.7202503644497247,
+      "10% missing": 0.7080762321275916,
+      "20% missing": 0.6949371033879528,
+      "30% missing": 0.6818711904216674,
+      "40% missing": 0.6616037635494619,
+      "Mean retention": 0.9533102741242645
+    },
+    {
+      "Model": "Tree",
+      "Clean": 0.7591963788809208,
+      "10% missing": 0.7158072501611797,
+      "20% missing": 0.6747664295366453,
+      "30% missing": 0.6366746200310306,
+      "40% missing": 0.6006701778700099,
+      "Mean retention": 0.8653618980218594
+    },
+    {
+      "Model": "RandomForest",
+      "Clean": 0.7845800962396008,
+      "10% missing": 0.7354039170119188,
+      "20% missing": 0.6943496873956048,
+      "30% missing": 0.6564241664593959,
+      "40% missing": 0.6220868287245426,
+      "Mean retention": 0.8629662581844265
+    },
+    {
+      "Model": "AdaBoost",
+      "Clean": 0.7710143716728097,
+      "10% missing": 0.7277731569701023,
+      "20% missing": 0.6880121027278342,
+      "30% missing": 0.6527671488601866,
+      "40% missing": 0.6201896747563558,
+      "Mean retention": 0.8718197033996022
+    },
+    {
+      "Model": "GradBoost",
+      "Clean": 0.7882486002032953,
+      "10% missing": 0.7379416651836842,
+      "20% missing": 0.6909574372410249,
+      "30% missing": 0.65084019854489,
+      "40% missing": 0.6154914300395924,
+      "Mean retention": 0.8548162122692229
+    }
+  ],
+  "selection": {
+    "selected": "Tree",
+    "scores": {
+      "LogReg": 0.6291883392350377,
+      "NaiveBayes": 0.29932081867637855,
+      "kNN": 0.43290252051241224,
+      "Tree": 0.7314660995266447,
+      "RandomForest": 0.5735309341174604,
+      "AdaBoost": 0.46391222618380995,
+      "GradBoost": 0.5263892875565889
+    },
+    "win_share": {
+      "LogReg": 0.2928,
+      "NaiveBayes": 0.002,
+      "kNN": 0.0333,
+      "Tree": 0.6382,
+      "RandomForest": 0.0234,
+      "AdaBoost": 0.0,
+      "GradBoost": 0.0103
+    },
+    "schemes": [
+      {
+        "Weighting scheme": "default (frozen)",
+        "Winner": "Tree",
+        "Runner-up": "LogReg",
+        "Margin": 0.10227776029160696
+      },
+      {
+        "Weighting scheme": "performance only",
+        "Winner": "GradBoost",
+        "Runner-up": "RandomForest",
+        "Margin": 0.048838956599323136
+      },
+      {
+        "Weighting scheme": "equal weights",
+        "Winner": "Tree",
+        "Runner-up": "LogReg",
+        "Margin": 0.03461014128588524
+      },
+      {
+        "Weighting scheme": "performance + robustness",
+        "Winner": "GradBoost",
+        "Runner-up": "RandomForest",
+        "Margin": 0.0007431579420941192
+      },
+      {
+        "Weighting scheme": "interpretability-heavy",
+        "Winner": "Tree",
+        "Runner-up": "LogReg",
+        "Margin": 0.08601493423934137
+      },
+      {
+        "Weighting scheme": "cost-heavy",
+        "Winner": "Tree",
+        "Runner-up": "LogReg",
+        "Margin": 0.09226840178340323
+      }
+    ]
+  },
+  "bootstrap": [
+    {
+      "Comparison (A - B)": "GradBoost - RandomForest",
+      "Observed diff.": 0.0036685039636945582,
+      "Bootstrap mean": 0.003698884220092848,
+      "95% CI low": -0.0011267504927936045,
+      "95% CI high": 0.008423833184838867,
+      "Share of resamples with A <= B": 0.0623
+    },
+    {
+      "Comparison (A - B)": "GradBoost - LogReg",
+      "Observed diff.": 0.07059522424141762,
+      "Bootstrap mean": 0.07063963910918448,
+      "95% CI low": 0.06336483493811065,
+      "95% CI high": 0.07799569786938101,
+      "Share of resamples with A <= B": 0.0
+    },
+    {
+      "Comparison (A - B)": "GradBoost - Tree",
+      "Observed diff.": 0.029052221322374505,
+      "Bootstrap mean": 0.029074480941904148,
+      "95% CI low": 0.023228391808839375,
+      "95% CI high": 0.0349751262555094,
+      "Share of resamples with A <= B": 0.0
+    }
+  ],
+  "runtime_seconds": 368.1
+}

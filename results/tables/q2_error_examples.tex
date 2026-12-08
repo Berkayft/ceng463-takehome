@@ -1,0 +1,32 @@
+\begin{table}[htbp]
+\centering
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{The 10 most confident false negatives and 10 most confident false positives of LogReg on the validation partition. Train twin: whether an identical feature vector exists in the training partition, and with which label.}
+\label{tab:q2_error_examples}
+\begin{tabular}{lrrlrlrrllllrrrrrl}
+\toprule
+Err & Row & p(canc.) & Hotel & Lead & Arr. & Nights & Adults & Segment & Deposit & Customer & Country & Agent & Prev.c. & Req. & Chg. & ADR & Train twin \\
+\midrule
+FN & 7860 & 0.005 & Resort & 39 & Aug & 5 & 2 & Direct & none & Trans. & ? & - & 0 & 5 & 0 & 159 & none \\
+FN & 78577 & 0.005 & City & 1 & Jul & 2 & 1 & Corporate & none & Trans. & PRT & - & 0 & 1 & 0 & 65 & none \\
+FN & 13792 & 0.015 & Resort & 24 & Aug & 1 & 2 & Direct & none & T-Party & PRT & - & 0 & 4 & 0 & 202 & none \\
+FN & 51919 & 0.015 & City & 159 & May & 3 & 1 & Online TA & none & T-Party & AUT & 9 & 0 & 0 & 14 & 188 & none \\
+FN & 76807 & 0.017 & City & 3 & Sep & 2 & 1 & Corporate & none & Trans. & FRA & - & 0 & 0 & 0 & 65 & none \\
+FN & 9074 & 0.020 & Resort & 0 & Oct & 1 & 1 & Online TA & none & T-Party & BEL & 314 & 0 & 0 & 0 & 53 & none \\
+FN & 89357 & 0.022 & City & 0 & Dec & 1 & 1 & Offline TA/TO & none & Trans. & PRT & 94 & 0 & 2 & 0 & 65 & none \\
+FN & 26149 & 0.024 & Resort & 1 & May & 1 & 1 & Direct & none & Trans. & PRT & - & 0 & 2 & 0 & 85 & none \\
+FN & 9042 & 0.028 & Resort & 72 & Oct & 7 & 2 & Direct & none & Trans. & IRL & 250 & 0 & 2 & 4 & 86 & none \\
+FN & 105909 & 0.031 & City & 0 & Apr & 1 & 1 & Complementary & none & Trans. & PRT & - & 0 & 2 & 0 & 0 & none \\
+FP & 80032 & 1.000 & City & 1 & Jan & 2 & 2 & Online TA & none & T-Party & BRA & 9 & 11 & 0 & 0 & 76 & none \\
+FP & 80035 & 1.000 & City & 4 & Jan & 3 & 2 & Online TA & none & Trans. & ESP & 9 & 11 & 1 & 0 & 80 & none \\
+FP & 80048 & 1.000 & City & 0 & Jan & 1 & 2 & Online TA & none & Trans. & PRT & 9 & 11 & 0 & 0 & 93 & none \\
+FP & 80046 & 1.000 & City & 3 & Jan & 4 & 2 & Online TA & none & Trans. & AGO & 9 & 11 & 1 & 0 & 80 & none \\
+FP & 80053 & 1.000 & City & 1 & Feb & 2 & 2 & Online TA & none & Trans. & PRT & 9 & 11 & 1 & 0 & 79 & none \\
+FP & 80054 & 1.000 & City & 10 & Feb & 1 & 2 & Online TA & none & Trans. & PRT & 9 & 11 & 1 & 0 & 79 & none \\
+FP & 117788 & 0.987 & City & 211 & Aug & 6 & 2 & Online TA & none & Trans. & PRT & 9 & 0 & 0 & 0 & 256 & none \\
+FP & 115625 & 0.982 & City & 307 & Jul & 2 & 2 & Online TA & none & Trans. & PRT & 9 & 0 & 0 & 0 & 94 & none \\
+FP & 38534 & 0.977 & Resort & 336 & Jul & 5 & 3 & Online TA & none & Trans. & PRT & 240 & 0 & 1 & 0 & 281 & none \\
+FP & 117910 & 0.974 & City & 225 & Aug & 3 & 2 & Online TA & none & Trans. & PRT & 9 & 0 & 0 & 0 & 140 & none \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Data-quality checks on the raw file and the label-agnostic rule applied to each.}
+\label{tab:q1_anomalies}
+\begin{tabular}{lrl}
+\toprule
+Check & Rows (raw) & Decision \\
+\midrule
+Exact duplicate rows (all 32 columns) & 31994 & dropped (keep first) \\
+Zero guests (adults + children + babies = 0) & 180 & dropped \\
+Negative average daily rate & 1 & dropped \\
+Average daily rate above 1000 & 1 & dropped \\
+Average daily rate exactly 0 & 1959 & kept (complimentary stays) \\
+Zero-night stays & 715 & kept (day use is possible) \\
+More than 10 adults & 12 & kept (group bookings) \\
+9 or more babies & 2 & kept (rare, implausible) \\
+Missing children & 4 & median-imputed in pipeline \\
+Missing country & 488 & own level in pipeline \\
+Missing agent & 16340 & own level in pipeline \\
+Missing company & 112593 & own level in pipeline \\
+meal = 'Undefined' & 1169 & recoded to SC \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Random forests (200 trees, best max\_depth) that differ only in the number of features considered per split, evaluated on the validation partition: mean pairwise correlation of the trees' predicted probabilities, mean Macro-F1 of the individual trees, mean variance of the tree predictions per booking, and Macro-F1 of the whole forest. 1.0 = bagging only.}
+\label{tab:q4_rf_correlation}
+\begin{tabular}{lr>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.9cm}rr}
+\toprule
+max\_features & Features per split & Mean tree correlation & Mean single-tree Macro-F1 & Mean across-tree variance & Forest Macro-F1 & Fit (s) \\
+\midrule
+1 & 1 & 0.356 & 0.6530 & 0.0624 & 0.7166 & 0.8 \\
+sqrt & 5 & 0.459 & 0.7103 & 0.0782 & 0.7781 & 1.3 \\
+0.33 & 8 & 0.473 & 0.7152 & 0.0814 & 0.7830 & 2.0 \\
+0.66 & 17 & 0.482 & 0.7186 & 0.0852 & 0.7846 & 3.3 \\
+1.0 & 26 & 0.481 & 0.7169 & 0.0874 & 0.7810 & 4.5 \\
+\bottomrule
+\end{tabular}
+\end{table}

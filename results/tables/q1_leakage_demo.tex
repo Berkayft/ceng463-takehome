@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Controlled leakage demonstration. CV: 5-fold stratified CV inside the training partition; Val: model refitted on the training partition and scored on the validation partition. INVALID procedures are shown for demonstration only and are never used for model selection. All scores are Macro-F1.}
+\label{tab:q1_leakage_demo}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm}llrrrr}
+\toprule
+Procedure & Validity & Model & CV F1 & CV sd & Val F1 & CV - Val \\
+\midrule
+A. Baseline pipeline & VALID & LogReg & 0.7043 & 0.0060 & 0.7095 & -0.0051 \\
+A'. + reservation\_status (target-derived) & INVALID & LogReg & 1.0000 & 0.0000 & 1.0000 & 0.0000 \\
+B. Scale + select k=30 inside CV & VALID & LogReg & 0.6804 & 0.0052 & 0.6844 & -0.0040 \\
+B'. Scale + select k=30 on all rows first & INVALID & LogReg & 0.6804 & 0.0053 & 0.6844 & -0.0041 \\
+C. Target encoding cross-fitted in-fold & VALID & Tree (leaf$>$=20) & 0.7294 & 0.0064 & 0.7423 & -0.0129 \\
+C'. Target mean encoding on all rows first & INVALID & Tree (leaf$>$=20) & 0.7389 & 0.0083 & 0.7414 & -0.0025 \\
+D. Duplicates kept, grouped folds & VALID & Tree (unpruned) & 0.7111 & 0.0055 & 0.7078 & 0.0033 \\
+D'. Duplicates kept, ordinary folds & INVALID & Tree (unpruned) & 0.7750 & 0.0051 & 0.7078 & 0.0672 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Search spaces for Question 2. Every configuration is scored by 5-fold stratified CV on the training partition (seed 42); selection metric Macro-F1.}
+\label{tab:q2_search_space}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{2.6cm}l}
+\toprule
+Model & Representation & Hyperparameter & Values \\
+\midrule
+LogReg & one-hot + scaled & C & 0.001, 0.01, 0.1, 1.0, 10.0, 100.0 \\
+LogReg & one-hot + scaled & class\_weight & None, balanced \\
+NaiveBayes & categorical: all numerics binned & n\_bins & 5, 10, 20 \\
+NaiveBayes & categorical: all numerics binned & alpha & 0.01, 0.1, 1.0, 10.0 \\
+NaiveBayes & categorical: continuous binned, counts kept & n\_bins & 5, 10, 20 \\
+NaiveBayes & categorical: continuous binned, counts kept & alpha & 0.01, 0.1, 1.0, 10.0 \\
+NaiveBayes & gaussian: scaled numerics + one-hot & var\_smoothing & 1e-09, 1e-06, 0.001, 0.1 \\
+kNN & one-hot + scaled & n\_neighbors & 5, 11, 21, 41, 81 \\
+kNN & one-hot + scaled & weights & uniform, distance \\
+Dummy & none & strategy & most\_frequent \\
+\bottomrule
+\end{tabular}
+\end{table}

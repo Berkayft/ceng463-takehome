@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Which learned transformations each model family receives. All are fitted inside a Pipeline, i.e. on the training folds only.}
+\label{tab:q1_preprocessing_by_family}
+\begin{tabular}{lllll}
+\toprule
+Transformation (fit on training data only) & Log. Reg. & Naive Bayes & k-NN & Trees \\
+\midrule
+Median imputation (numeric) & yes & yes & yes & yes \\
+Constant 'missing' level (categorical) & yes & yes & yes & yes \\
+Standardisation & yes & Gaussian NB only (no effect) & yes & no \\
+One-hot encoding & yes & Gaussian/Bernoulli NB & yes & no \\
+Ordinal codes & no & Categorical NB & no & yes \\
+Discretisation of numerics & no & Categorical NB & no & no \\
+Rare/unseen level -$>$ shared level & yes & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table}

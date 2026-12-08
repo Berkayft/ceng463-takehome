@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Controlled class-imbalance interventions. Each block keeps the tuned hyperparameters and changes only the imbalance handling. CV: out-of-fold Macro-F1 on the training partition (for the threshold rows the threshold was chosen on these same out-of-fold predictions, so that CV value is optimistic). FN/FP: validation errors. Selected: configuration chosen by the Q2 tuning. F1: Macro-F1; Rec.: recall of each class.}
+\label{tab:q2_imbalance}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{3.6cm}lrrrrrrr}
+\toprule
+Model & Imbalance handling & Sel. & CV F1 & Val Acc. & Val F1 & Rec. not canc. & Rec. canc. & FN & FP \\
+\midrule
+LogReg & none &  & 0.7022 & 0.7918 & 0.7083 & 0.915 & 0.467 & 2561 & 1072 \\
+LogReg & class weights (balanced) & yes & 0.7197 & 0.7478 & 0.7177 & 0.741 & 0.765 & 1129 & 3271 \\
+LogReg & threshold moved to 0.35 (chosen on OOF) &  & 0.7327 & 0.7773 & 0.7322 & 0.819 & 0.667 & 1601 & 2285 \\
+NaiveBayes & none & yes & 0.6957 & 0.7434 & 0.6980 & 0.780 & 0.646 & 1699 & 2777 \\
+NaiveBayes & uniform class prior &  & 0.6552 & 0.6826 & 0.6633 & 0.636 & 0.806 & 933 & 4605 \\
+NaiveBayes & threshold moved to 0.59 (chosen on OOF) &  & 0.6993 & 0.7602 & 0.6995 & 0.835 & 0.564 & 2093 & 2090 \\
+kNN & none & yes & 0.7191 & 0.7981 & 0.7203 & 0.914 & 0.492 & 2441 & 1082 \\
+kNN & random undersampling (train folds only) &  & 0.6822 & 0.7077 & 0.6866 & 0.668 & 0.814 & 895 & 4204 \\
+kNN & threshold moved to 0.39 (chosen on OOF) &  & 0.7326 & 0.7826 & 0.7346 & 0.833 & 0.649 & 1686 & 2107 \\
+\bottomrule
+\end{tabular}
+\end{table}

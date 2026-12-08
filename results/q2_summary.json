@@ -1,0 +1,526 @@
+{
+  "imbalance": [
+    {
+      "Model": "LogReg",
+      "Imbalance handling": "none",
+      "Sel.": "",
+      "CV F1": 0.702191893757778,
+      "Val Acc.": 0.7917574229049639,
+      "Val F1": 0.708317198036746,
+      "Rec. not canc.": 0.9152167035748181,
+      "Rec. canc.": 0.46668054977092877,
+      "FN": 2561,
+      "FP": 1072
+    },
+    {
+      "Model": "LogReg",
+      "Imbalance handling": "class weights (balanced)",
+      "Sel.": "yes",
+      "CV F1": 0.7197483561836122,
+      "Val Acc.": 0.7477931904161412,
+      "Val F1": 0.7176533759618777,
+      "Rec. not canc.": 0.7413002214489086,
+      "Rec. canc.": 0.7648896293211161,
+      "FN": 1129,
+      "FP": 3271
+    },
+    {
+      "Model": "LogReg",
+      "Imbalance handling": "threshold moved to 0.35 (chosen on OOF)",
+      "Sel.": "",
+      "CV F1": 0.7327106684062372,
+      "Val Acc.": 0.777255531353892,
+      "Val F1": 0.7321682922500179,
+      "Rec. not canc.": 0.8192818728250554,
+      "Rec. canc.": 0.6665972511453561,
+      "FN": 1601,
+      "FP": 2285
+    },
+    {
+      "Model": "NaiveBayes",
+      "Imbalance handling": "none",
+      "Sel.": "yes",
+      "CV F1": 0.6956888928233326,
+      "Val Acc.": 0.7434368909778746,
+      "Val F1": 0.6980475325084503,
+      "Rec. not canc.": 0.780370136032901,
+      "Rec. canc.": 0.64618908788005,
+      "FN": 1699,
+      "FP": 2777
+    },
+    {
+      "Model": "NaiveBayes",
+      "Imbalance handling": "uniform class prior",
+      "Sel.": "",
+      "CV F1": 0.6551689998825722,
+      "Val Acc.": 0.6825633383010432,
+      "Val F1": 0.6633285851217972,
+      "Rec. not canc.": 0.6357956342929453,
+      "Rec. canc.": 0.8057059558517284,
+      "FN": 933,
+      "FP": 4605
+    },
+    {
+      "Model": "NaiveBayes",
+      "Imbalance handling": "threshold moved to 0.59 (chosen on OOF)",
+      "Sel.": "",
+      "CV F1": 0.6992502708603054,
+      "Val Acc.": 0.7602315717069815,
+      "Val F1": 0.6994607062924112,
+      "Rec. not canc.": 0.8347042075292629,
+      "Rec. canc.": 0.5641399416909622,
+      "FN": 2093,
+      "FP": 2090
+    },
+    {
+      "Model": "kNN",
+      "Imbalance handling": "none",
+      "Sel.": "yes",
+      "CV F1": 0.7190580821217849,
+      "Val Acc.": 0.7980625931445604,
+      "Val F1": 0.7202503644497247,
+      "Rec. not canc.": 0.914425814615628,
+      "Rec. canc.": 0.4916701374427322,
+      "FN": 2441,
+      "FP": 1082
+    },
+    {
+      "Model": "kNN",
+      "Imbalance handling": "random undersampling (train folds only)",
+      "Sel.": "",
+      "CV F1": 0.6822304724633892,
+      "Val Acc.": 0.7077266995299782,
+      "Val F1": 0.6865662201643892,
+      "Rec. not canc.": 0.6675102815564695,
+      "Rec. canc.": 0.8136193252811329,
+      "FN": 895,
+      "FP": 4204
+    },
+    {
+      "Model": "kNN",
+      "Imbalance handling": "threshold moved to 0.39 (chosen on OOF)",
+      "Sel.": "",
+      "CV F1": 0.7325905067173468,
+      "Val Acc.": 0.7825862661928236,
+      "Val F1": 0.7345572089400899,
+      "Rec. not canc.": 0.8333596962986397,
+      "Rec. canc.": 0.648896293211162,
+      "FN": 1686,
+      "FP": 2107
+    }
+  ],
+  "finalized_candidate": "LogReg",
+  "error_twins": {
+    "n_errors": 4400,
+    "none": 4310,
+    "same label": 40,
+    "other label": 36,
+    "both labels": 14
+  },
+  "error_by_segment": [
+    {
+      "Group": "all",
+      "Level": "",
+      "Rows": 17446,
+      "Cancelled %": 27.52493408231113,
+      "Error %": 25.220680958385877,
+      "Missed canc. %": 23.51103706788838,
+      "False alarm %": 25.86997785510914
+    },
+    {
+      "Group": "hotel",
+      "Level": "City Hotel",
+      "Rows": 10731,
+      "Cancelled %": 30.136986301369863,
+      "Error %": 28.11480756686236,
+      "Missed canc. %": 21.150278293135436,
+      "False alarm %": 31.119114312391623
+    },
+    {
+      "Group": "hotel",
+      "Level": "Resort Hotel",
+      "Rows": 6715,
+      "Cancelled %": 23.35070737155622,
+      "Error %": 20.595681310498883,
+      "Missed canc. %": 28.380102040816325,
+      "False alarm %": 18.22420827666602
+    },
+    {
+      "Group": "market segment",
+      "Level": "Online TA",
+      "Rows": 10364,
+      "Cancelled %": 35.71979930528754,
+      "Error %": 32.50675414897723,
+      "Missed canc. %": 17.071853052404105,
+      "False alarm %": 41.08375863104173
+    },
+    {
+      "Group": "market segment",
+      "Level": "Offline TA/TO",
+      "Rows": 2744,
+      "Cancelled %": 14.795918367346939,
+      "Error %": 11.042274052478133,
+      "Missed canc. %": 36.69950738916256,
+      "False alarm %": 6.586826347305389
+    },
+    {
+      "Group": "market segment",
+      "Level": "Direct",
+      "Rows": 2322,
+      "Cancelled %": 14.039621016365203,
+      "Error %": 19.55211024978467,
+      "Missed canc. %": 62.88343558282209,
+      "False alarm %": 12.474949899799599
+    },
+    {
+      "Group": "market segment",
+      "Level": "Groups",
+      "Rows": 988,
+      "Cancelled %": 25.101214574898783,
+      "Error %": 12.550607287449392,
+      "Missed canc. %": 22.983870967741936,
+      "False alarm %": 9.054054054054054
+    },
+    {
+      "Group": "market segment",
+      "Level": "Corporate",
+      "Rows": 856,
+      "Cancelled %": 11.098130841121495,
+      "Error %": 13.084112149532709,
+      "Missed canc. %": 67.36842105263158,
+      "False alarm %": 6.307490144546649
+    },
+    {
+      "Group": "market segment",
+      "Level": "Complementary",
+      "Rows": 126,
+      "Cancelled %": 13.492063492063492,
+      "Error %": 19.047619047619047,
+      "Missed canc. %": 100.0,
+      "False alarm %": 6.422018348623853
+    },
+    {
+      "Group": "market segment",
+      "Level": "Aviation",
+      "Rows": 45,
+      "Cancelled %": 15.555555555555555,
+      "Error %": 28.888888888888886,
+      "Missed canc. %": 57.142857142857146,
+      "False alarm %": 23.68421052631579
+    },
+    {
+      "Group": "market segment",
+      "Level": "missing",
+      "Rows": 1,
+      "Cancelled %": 100.0,
+      "Error %": 100.0,
+      "Missed canc. %": 100.0,
+      "False alarm %": 0.0
+    },
+    {
+      "Group": "deposit type",
+      "Level": "No Deposit",
+      "Rows": 17223,
+      "Cancelled %": 26.749114556116822,
+      "Error %": 25.49497764617082,
+      "Missed canc. %": 24.506186238332972,
+      "False alarm %": 25.856055802155993
+    },
+    {
+      "Group": "deposit type",
+      "Level": "Non Refund",
+      "Rows": 204,
+      "Cancelled %": 94.11764705882352,
+      "Error %": 2.941176470588235,
+      "Missed canc. %": 0.0,
+      "False alarm %": 50.0
+    },
+    {
+      "Group": "deposit type",
+      "Level": "Refundable",
+      "Rows": 19,
+      "Cancelled %": 15.789473684210526,
+      "Error %": 15.789473684210526,
+      "Missed canc. %": 0.0,
+      "False alarm %": 18.75
+    },
+    {
+      "Group": "customer type",
+      "Level": "Transient",
+      "Rows": 14391,
+      "Cancelled %": 30.22027656173998,
+      "Error %": 27.412966437356683,
+      "Missed canc. %": 21.292251092205106,
+      "False alarm %": 30.0637323242382
+    },
+    {
+      "Group": "customer type",
+      "Level": "Transient-Party",
+      "Rows": 2317,
+      "Cancelled %": 14.6741476046612,
+      "Error %": 16.357358653431163,
+      "Missed canc. %": 50.588235294117645,
+      "False alarm %": 10.47040971168437
+    },
+    {
+      "Group": "customer type",
+      "Level": "Contract",
+      "Rows": 640,
+      "Cancelled %": 16.40625,
+      "Error %": 10.9375,
+      "Missed canc. %": 26.666666666666668,
+      "False alarm %": 7.850467289719626
+    },
+    {
+      "Group": "customer type",
+      "Level": "Group",
+      "Rows": 98,
+      "Cancelled %": 8.16326530612245,
+      "Error %": 6.122448979591836,
+      "Missed canc. %": 37.5,
+      "False alarm %": 3.3333333333333335
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": "0-7",
+      "Rows": 3713,
+      "Cancelled %": 8.02585510368974,
+      "Error %": 22.78481012658228,
+      "Missed canc. %": 56.375838926174495,
+      "False alarm %": 19.85358711566618
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": "8-30",
+      "Rows": 3201,
+      "Cancelled %": 26.304279912527335,
+      "Error %": 23.742580443611374,
+      "Missed canc. %": 35.98574821852731,
+      "False alarm %": 19.37261551504875
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": "31-90",
+      "Rows": 4549,
+      "Cancelled %": 32.33677731369532,
+      "Error %": 25.478127060892504,
+      "Missed canc. %": 27.464309993201905,
+      "False alarm %": 24.528914879792072
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": "91-180",
+      "Rows": 3622,
+      "Cancelled %": 34.53892876863611,
+      "Error %": 28.38210933186085,
+      "Missed canc. %": 15.267785771382894,
+      "False alarm %": 35.30156052298608
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": "181-365",
+      "Rows": 2255,
+      "Cancelled %": 39.91130820399113,
+      "Error %": 26.252771618625275,
+      "Missed canc. %": 7.0,
+      "False alarm %": 39.04059040590406
+    },
+    {
+      "Group": "lead time (days)",
+      "Level": ">365",
+      "Rows": 106,
+      "Cancelled %": 37.735849056603776,
+      "Error %": 14.150943396226415,
+      "Missed canc. %": 0.0,
+      "False alarm %": 22.727272727272727
+    },
+    {
+      "Group": "country",
+      "Level": "other",
+      "Rows": 12056,
+      "Cancelled %": 24.170537491705375,
+      "Error %": 21.068347710683476,
+      "Missed canc. %": 23.06108442004118,
+      "False alarm %": 20.43316560927587
+    },
+    {
+      "Group": "country",
+      "Level": "PRT",
+      "Rows": 5390,
+      "Cancelled %": 35.0278293135436,
+      "Error %": 34.50834879406308,
+      "Missed canc. %": 24.20550847457627,
+      "False alarm %": 40.06282124500286
+    },
+    {
+      "Group": "agent",
+      "Level": "some agent",
+      "Rows": 15003,
+      "Cancelled %": 30.020662534159836,
+      "Error %": 27.05458908218356,
+      "Missed canc. %": 20.892539964476022,
+      "False alarm %": 29.698066482522144
+    },
+    {
+      "Group": "agent",
+      "Level": "none",
+      "Rows": 2443,
+      "Cancelled %": 12.198117069177242,
+      "Error %": 13.958248055669259,
+      "Missed canc. %": 63.08724832214765,
+      "False alarm %": 7.1328671328671325
+    },
+    {
+      "Group": "previous cancellations",
+      "Level": "0",
+      "Rows": 17102,
+      "Cancelled %": 26.681089931002223,
+      "Error %": 25.429774295404044,
+      "Missed canc. %": 24.10694718387026,
+      "False alarm %": 25.911157189568545
+    },
+    {
+      "Group": "previous cancellations",
+      "Level": ">0",
+      "Rows": 344,
+      "Cancelled %": 69.47674418604652,
+      "Error %": 14.825581395348838,
+      "Missed canc. %": 12.133891213389122,
+      "False alarm %": 20.952380952380953
+    },
+    {
+      "Group": "special requests",
+      "Level": "0",
+      "Rows": 8840,
+      "Cancelled %": 32.97511312217195,
+      "Error %": 22.002262443438912,
+      "Missed canc. %": 13.927958833619211,
+      "False alarm %": 25.974683544303797
+    },
+    {
+      "Group": "special requests",
+      "Level": ">0",
+      "Rows": 8606,
+      "Cancelled %": 21.926562863118754,
+      "Error %": 28.526609342319315,
+      "Missed canc. %": 38.314785373608906,
+      "False alarm %": 25.777645482958775
+    }
+  ],
+  "best": [
+    {
+      "model": "Dummy",
+      "representation": "none",
+      "params": {},
+      "cv_f1": 0.4202153584302282,
+      "cv_f1_sd": 1.2442064061246725e-05,
+      "train_f1": 0.4202153586921584,
+      "cv_acc": 0.7247783552062145,
+      "cv_auc": 0.5,
+      "folds_f1": [
+        0.42021600664635833,
+        0.4202392821535394,
+        0.42020716778374784,
+        0.42020716778374784,
+        0.42020716778374784
+      ],
+      "fit_seconds": 0.000668959051836282,
+      "predict_seconds": 3.241701051592827e-05,
+      "val": {
+        "Accuracy": 0.7247506591768886,
+        "Balanced acc.": 0.5,
+        "Macro-F1": 0.4202060485211034,
+        "ROC-AUC": 0.5,
+        "PR-AUC (AP)": 0.2752493408231113
+      }
+    },
+    {
+      "model": "LogReg",
+      "representation": "one-hot + scaled",
+      "params": {
+        "clf__C": 0.1,
+        "clf__class_weight": "balanced"
+      },
+      "cv_f1": 0.7197483480380622,
+      "cv_f1_sd": 0.0055264228990122045,
+      "train_f1": 0.7220568621108392,
+      "cv_acc": 0.7496177772024303,
+      "cv_auc": 0.8318097205864785,
+      "folds_f1": [
+        0.7250870566194267,
+        0.7143646906884586,
+        0.7190165782081692,
+        0.7132670624574904,
+        0.7270063522167663
+      ],
+      "fit_seconds": 0.5237358749727719,
+      "predict_seconds": 0.033318167028483,
+      "val": {
+        "Accuracy": 0.7477931904161412,
+        "Balanced acc.": 0.7530949253850123,
+        "Macro-F1": 0.7176533759618777,
+        "ROC-AUC": 0.8319099335916793,
+        "PR-AUC (AP)": 0.6433101475961384
+      }
+    },
+    {
+      "model": "NaiveBayes",
+      "representation": "categorical: continuous binned, counts kept",
+      "params": {
+        "clf__alpha": 0.1,
+        "pre__num__bin__n_bins": 20
+      },
+      "cv_f1": 0.6956801653320719,
+      "cv_f1_sd": 0.006287739186362486,
+      "train_f1": 0.6981778354099244,
+      "cv_acc": 0.7423378856977909,
+      "cv_auc": 0.7837674841512983,
+      "folds_f1": [
+        0.7022486552290341,
+        0.6906858513342842,
+        0.701057425256006,
+        0.6860192257489584,
+        0.6983896690920768
+      ],
+      "fit_seconds": 0.21162429102696478,
+      "predict_seconds": 0.02386779198423028,
+      "val": {
+        "Accuracy": 0.7434368909778746,
+        "Balanced acc.": 0.7132796119564755,
+        "Macro-F1": 0.6980475325084503,
+        "ROC-AUC": 0.7927318935179519,
+        "PR-AUC (AP)": 0.6161303683627598
+      }
+    },
+    {
+      "model": "kNN",
+      "representation": "one-hot + scaled",
+      "params": {
+        "clf__n_neighbors": 21,
+        "clf__weights": "distance"
+      },
+      "cv_f1": 0.7189975968800869,
+      "cv_f1_sd": 0.004832732303119491,
+      "train_f1": NaN,
+      "cv_acc": 0.7968127991026914,
+      "cv_auc": 0.8217293382051668,
+      "folds_f1": [
+        0.7261472001867925,
+        0.7186845658108858,
+        0.7213574538499916,
+        0.7114240157718419,
+        0.7173747487809232
+      ],
+      "fit_seconds": 0.19507566699758172,
+      "predict_seconds": 1.1057007919880562,
+      "val": {
+        "Accuracy": 0.7980625931445604,
+        "Balanced acc.": 0.7030479760291801,
+        "Macro-F1": 0.7202503644497247,
+        "ROC-AUC": 0.8233982258657648,
+        "PR-AUC (AP)": 0.6581932982053514
+      }
+    }
+  ],
+  "runtime_seconds": 108.6
+}

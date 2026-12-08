@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Configuration selected for each model by mean 5-fold CV Macro-F1 on the training partition. F1: Macro-F1; Train F1: mean score on the fitting folds (not computed for k-NN); AUC: ROC-AUC.}
+\label{tab:q2_best_configs}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.4cm}rrrr}
+\toprule
+Model & Representation & Selected configuration & CV F1 & sd & Train F1 & CV AUC \\
+\midrule
+Dummy & none & strategy=most\_frequent & 0.4202 & 0.0000 & 0.4202 & 0.5000 \\
+LogReg & one-hot + scaled & C=0.1, class\_weight=balanced & 0.7197 & 0.0055 & 0.7221 & 0.8318 \\
+NaiveBayes & categorical: continuous binned, counts kept & alpha=0.1, n\_bins=20 & 0.6957 & 0.0063 & 0.6982 & 0.7838 \\
+kNN & one-hot + scaled & n\_neighbors=21, weights=distance & 0.7190 & 0.0048 & -- & 0.8217 \\
+\bottomrule
+\end{tabular}
+\end{table}

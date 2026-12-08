@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{One-off test-set evaluation of the frozen Question 3 models (fitted on the training partition).}
+\label{tab:q3_test_metrics}
+\begin{tabular}{lrrr}
+\toprule
+Model & Test MAE & Test RMSE & Test R2 \\
+\midrule
+Dummy & 28.840 & 34.072 & -0.000 \\
+OLS & 13.828 & 18.109 & 0.718 \\
+Ridge & 13.832 & 18.116 & 0.717 \\
+Lasso & 13.830 & 18.124 & 0.717 \\
+Tree & 7.799 & 13.445 & 0.844 \\
+Forest & 5.855 & 9.840 & 0.917 \\
+\bottomrule
+\end{tabular}
+\end{table}

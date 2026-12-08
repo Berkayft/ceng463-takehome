@@ -1,0 +1,4 @@
+Representation,Best config,CV Macro-F1,sd,CV ROC-AUC
+"categorical: continuous binned, counts kept","alpha=0.1, n_bins=20",0.6956801653320719,0.006287739186362486,0.7837674841512983
+categorical: all numerics binned,"alpha=0.01, n_bins=10",0.6934127583259456,0.005971153878151619,0.7777904868128549
+gaussian: scaled numerics + one-hot,var_smoothing=0.1,0.5365908453697458,0.010061878447131484,0.7469310903389058

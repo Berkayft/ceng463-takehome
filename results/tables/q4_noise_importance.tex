@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Random forest (best configuration) refitted with two added pure-noise columns: a continuous uniform variable and a random integer with 1,000 levels. Ranks among 28 features; the three most important real features are shown for reference.}
+\label{tab:q4_noise_importance}
+\begin{tabular}{lrrrr}
+\toprule
+Feature & Built-in importance & Built-in rank & Permutation importance & Permutation rank \\
+\midrule
+agent & 0.0661 & 7 & 0.0918 & 1 \\
+lead\_time & 0.1443 & 1 & 0.0841 & 2 \\
+country & 0.1015 & 2 & 0.0781 & 3 \\
+noise\_continuous & 0.0696 & 6 & 0.0010 & 18 \\
+noise\_id\_1000\_levels & 0.0698 & 5 & -0.0008 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}

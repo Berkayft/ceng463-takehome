@@ -1,0 +1,17 @@
+Predictor,Condition,Rows (train),Cancelled %,Decision
+reservation_status,= Canceled,13777,100.0,excluded
+reservation_status,= No-Show,627,100.0,excluded
+reservation_status,= Check-Out,37932,0.0,excluded
+assigned_room_type,= reserved type,44450,31.541057367829023,excluded
+assigned_room_type,differs from reserved,7886,4.8693887902612225,excluded
+required_car_parking_spaces,= 0,48020,29.995835068721366,excluded
+required_car_parking_spaces,> 0,4316,0.0,excluded
+deposit_type,= Non Refund,606,95.54455445544554,"kept, flagged"
+deposit_type,= No Deposit,51666,26.725506135563037,"kept, flagged"
+country,= PRT,16409,35.84618197330733,"kept, flagged"
+country,other,35652,23.864018848872433,"kept, flagged"
+booking_changes,= 0,42818,30.15087112896445,"kept, flagged"
+booking_changes,> 0,9518,15.696574910695524,"kept, flagged"
+days_in_waiting_list,> 0,497,35.2112676056338,"kept, flagged"
+total_of_special_requests,= 0,26217,33.16931761833924,"kept, flagged"
+total_of_special_requests,> 0,26119,21.85382288755312,"kept, flagged"

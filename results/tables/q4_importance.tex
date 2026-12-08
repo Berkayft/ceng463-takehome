@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+\centering
+\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Built-in importance (impurity decrease; boosting-weighted for AdaBoost and gradient boosting; sums to 1) and permutation importance (mean drop in validation Macro-F1 over 5 shuffles) for every feature. imp.: built-in; perm.: permutation. Sorted by random-forest permutation importance.}
+\label{tab:q4_importance}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Feature & Tree imp. & Tree perm. & RF imp. & RF perm. & Ada imp. & Ada perm. & GB imp. & GB perm. \\
+\midrule
+agent & 0.120 & 0.071 & 0.068 & 0.091 & 0.108 & 0.077 & 0.088 & 0.086 \\
+lead\_time & 0.182 & 0.080 & 0.169 & 0.086 & 0.108 & 0.079 & 0.172 & 0.090 \\
+country & 0.212 & 0.066 & 0.117 & 0.081 & 0.205 & 0.067 & 0.152 & 0.082 \\
+market\_segment & 0.118 & 0.085 & 0.063 & 0.077 & 0.067 & 0.056 & 0.075 & 0.065 \\
+total\_of\_special\_requests & 0.118 & 0.078 & 0.082 & 0.075 & 0.049 & 0.068 & 0.102 & 0.067 \\
+customer\_type & 0.042 & 0.026 & 0.024 & 0.029 & 0.095 & 0.029 & 0.028 & 0.026 \\
+booking\_changes & 0.026 & 0.018 & 0.024 & 0.017 & 0.022 & 0.012 & 0.027 & 0.016 \\
+adr & 0.025 & 0.004 & 0.100 & 0.015 & 0.050 & 0.019 & 0.092 & 0.019 \\
+previous\_cancellations & 0.029 & 0.011 & 0.018 & 0.013 & 0.044 & 0.014 & 0.022 & 0.016 \\
+arrival\_date\_week\_number & 0.024 & 0.004 & 0.067 & 0.008 & 0.041 & 0.003 & 0.054 & 0.009 \\
+deposit\_type & 0.044 & 0.006 & 0.028 & 0.006 & 0.031 & 0.009 & 0.026 & 0.005 \\
+hotel & 0.001 & 0.000 & 0.009 & 0.004 & 0.006 & 0.016 & 0.004 & 0.002 \\
+stays\_in\_week\_nights & 0.010 & 0.005 & 0.040 & 0.004 & 0.024 & 0.003 & 0.028 & 0.007 \\
+arrival\_date\_day\_of\_month & 0.008 & -0.000 & 0.066 & 0.003 & 0.012 & 0.001 & 0.040 & 0.002 \\
+stays\_in\_weekend\_nights & 0.005 & 0.001 & 0.022 & 0.002 & 0.007 & 0.000 & 0.014 & 0.001 \\
+previous\_bookings\_not\_canceled & 0.014 & 0.003 & 0.007 & 0.001 & 0.045 & 0.010 & 0.010 & 0.008 \\
+arrival\_date\_month & 0.007 & 0.000 & 0.030 & 0.001 & 0.015 & 0.001 & 0.021 & 0.001 \\
+meal & 0.002 & -0.000 & 0.012 & 0.001 & 0.008 & 0.002 & 0.010 & 0.002 \\
+children & 0.002 & 0.000 & 0.008 & 0.001 & 0.003 & 0.000 & 0.006 & 0.002 \\
+distribution\_channel & 0.004 & 0.001 & 0.006 & 0.001 & 0.014 & 0.001 & 0.004 & 0.002 \\
+adults & 0.001 & 0.000 & 0.012 & 0.000 & 0.008 & -0.000 & 0.006 & -0.000 \\
+company & 0.001 & 0.000 & 0.004 & 0.000 & 0.012 & 0.002 & 0.004 & 0.000 \\
+is\_repeated\_guest & 0.001 & 0.000 & 0.002 & 0.000 & 0.008 & 0.002 & 0.001 & 0.000 \\
+reserved\_room\_type & 0.002 & 0.000 & 0.018 & 0.000 & 0.006 & 0.001 & 0.012 & 0.001 \\
+babies & 0.000 & 0.000 & 0.001 & 0.000 & 0.000 & 0.000 & 0.001 & -0.000 \\
+days\_in\_waiting\_list & 0.000 & 0.000 & 0.001 & -0.000 & 0.013 & 0.001 & 0.001 & 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}

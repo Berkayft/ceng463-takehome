@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Predictors most correlated with the target, with their variance inflation factor (training partition). 81 of 81 predictors have VIF > 10 and 50 have VIF > 100.}
+\label{tab:q3_target_corr}
+\begin{tabular}{lrr}
+\toprule
+Feature & r with Tc & VIF \\
+\midrule
+wtd\_std\_ThermalConductivity & 0.720 & 157.4 \\
+range\_ThermalConductivity & 0.691 & 322.2 \\
+std\_ThermalConductivity & 0.658 & 445.4 \\
+range\_atomic\_radius & 0.653 & 155.9 \\
+wtd\_mean\_Valence & -0.631 & 5268.0 \\
+wtd\_entropy\_atomic\_mass & 0.629 & 153.5 \\
+wtd\_gmean\_Valence & -0.615 & 4528.0 \\
+wtd\_entropy\_atomic\_radius & 0.606 & 342.0 \\
+range\_fie & 0.604 & 279.8 \\
+number\_of\_elements & 0.603 & 80.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

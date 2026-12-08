@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Random versus temporal hold-out inside the training partition (valid baseline pipeline, logistic regression).}
+\label{tab:q1_temporal_check}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4cm}rrlrrr}
+\toprule
+Holdout & Fit rows & Eval rows & Eval period & Eval cancelled \% & Macro-F1 & Accuracy \\
+\midrule
+random 80/20 of train & 41868 & 10468 & 2015-07 to 2017-08 & 27.52 & 0.6993 & 0.7839 \\
+temporal: earliest 80\% -$>$ latest 20\% & 41868 & 10468 & 2017-05 to 2017-08 & 34.78 & 0.6844 & 0.7444 \\
+\bottomrule
+\end{tabular}
+\end{table}

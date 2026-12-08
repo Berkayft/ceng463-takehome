@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Raw selection criteria. Performance: fresh repeated-CV Macro-F1 (training partition). Robustness: mean Macro-F1 retention under missing fields (Table~\ref{tab:q5_robustness}). Fit and predict times: single-threaded, training partition / validation partition. Interpretability and simplicity: rubric scores set in the script (student decisions).}
+\label{tab:q5_criteria_raw}
+\begin{tabular}{l>{\raggedleft\arraybackslash}p{1.6cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.9cm}rr>{\raggedleft\arraybackslash}p{1.6cm}}
+\toprule
+Model & Fresh CV Macro-F1 & Robustness (retention) & Interpret. (1-5) & Fit time (s) & Predict (ms/1k rows) & Simplicity (1-5) \\
+\midrule
+LogReg & 0.7198 & 0.8983 & 4 & 0.55 & 1.71 & 5 \\
+NaiveBayes & 0.6954 & 0.7812 & 4 & 0.20 & 1.30 & 3 \\
+kNN & 0.7189 & 0.9533 & 2 & 0.19 & 95.08 & 4 \\
+Tree & 0.7497 & 0.8654 & 4 & 0.55 & 1.43 & 5 \\
+RandomForest & 0.7781 & 0.8630 & 2 & 15.58 & 14.06 & 4 \\
+AdaBoost & 0.7616 & 0.8718 & 2 & 20.79 & 7.98 & 3 \\
+GradBoost & 0.7823 & 0.8548 & 2 & 45.18 & 9.20 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Question 3 models at their CV-selected hyperparameters. CV/Train: mean RMSE on the validation/fitting folds of GroupKFold. Val: refitted on the training partition and scored on the validation partition. MAE and RMSE in kelvin.}
+\label{tab:q3_val_metrics}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & CV RMSE & CV sd & Train RMSE & Val MAE & Val RMSE & Val R2 & Fit (s) & Predict (s) \\
+\midrule
+Dummy & 33.941 & 0.633 & 33.921 & 30.348 & 35.458 & -0.004 & 0.00 & 0.000 \\
+OLS & 17.432 & 0.371 & 17.197 & 13.890 & 18.280 & 0.733 & 0.01 & 0.001 \\
+Ridge & 17.430 & 0.370 & 17.198 & 13.897 & 18.287 & 0.733 & 0.00 & 0.001 \\
+Lasso & 17.429 & 0.371 & 17.202 & 13.893 & 18.293 & 0.733 & 1.50 & 0.001 \\
+Tree & 12.837 & 0.574 & 8.516 & 7.675 & 13.351 & 0.858 & 0.34 & 0.001 \\
+Forest & 10.281 & 0.794 & 5.281 & 5.969 & 10.459 & 0.913 & 2.63 & 0.025 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+\centering
+\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Dataset audit of the 32 raw columns (119,390 rows). Missing counts include the literal string NULL. Role is the decision taken for modelling.}
+\label{tab:q1_audit_table}
+\begin{tabular}{llrr>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{1.7cm}}
+\toprule
+Column & Type & Unique & Missing \% & Values & Notes & Role \\
+\midrule
+hotel & categorical & 2 & 0.00 & top City Hotel (66.4\%) &  & feature \\
+is\_canceled & target & 2 & 0.00 & 0 to 1 (median 0) &  & target \\
+lead\_time & numeric & 479 & 0.00 & 0 to 737 (median 69) & right-skewed, max 737 days & feature \\
+arrival\_date\_year & numeric & 3 & 0.00 & 2015 to 2017 (median 2016) & 2015 to 2017 only & excluded (other) \\
+arrival\_date\_month & categorical & 12 & 0.00 & top August (11.6\%) &  & feature \\
+arrival\_date\_week\_number & numeric & 53 & 0.00 & 1 to 53 (median 28) & redundant with month and day & feature \\
+arrival\_date\_day\_of\_month & numeric & 31 & 0.00 & 1 to 31 (median 16) &  & feature \\
+stays\_in\_weekend\_nights & numeric & 17 & 0.00 & 0 to 19 (median 1) &  & feature \\
+stays\_in\_week\_nights & numeric & 35 & 0.00 & 0 to 50 (median 2) & 715 zero-night stays (with weekend) & feature \\
+adults & numeric & 14 & 0.00 & 0 to 55 (median 2) & 403 zero; 12 above 10 & feature \\
+children & numeric & 5 & 0.00 & 0 to 10 (median 0) & 4 missing; max 10 & feature \\
+babies & numeric & 5 & 0.00 & 0 to 10 (median 0) & 2 rows with 9 or more & feature \\
+meal & categorical & 5 & 0.00 & top BB (77.3\%) & 'Undefined' in 1169 rows (same as SC) & feature \\
+country & categorical & 177 & 0.41 & top PRT (40.9\%) & 177 levels, many rare & feature (risk) \\
+market\_segment & categorical & 8 & 0.00 & top Online TA (47.3\%) & 'Undefined' in 2 rows & feature \\
+distribution\_channel & categorical & 5 & 0.00 & top TA/TO (82.0\%) & 'Undefined' in 5 rows & feature \\
+is\_repeated\_guest & numeric & 2 & 0.00 & 0 to 1 (median 0) &  & feature \\
+previous\_cancellations & numeric & 15 & 0.00 & 0 to 26 (median 0) & 6484 rows above 0 & feature \\
+previous\_bookings\_not\_canceled & numeric & 73 & 0.00 & 0 to 72 (median 0) &  & feature \\
+reserved\_room\_type & categorical & 10 & 0.00 & top A (72.0\%) &  & feature \\
+assigned\_room\_type & categorical & 12 & 0.00 & top A (62.0\%) & differs from reserved in 14917 rows & excluded (leakage) \\
+booking\_changes & numeric & 21 & 0.00 & 0 to 21 (median 0) & updated until check-in or cancellation & feature (risk) \\
+deposit\_type & categorical & 3 & 0.00 & top No Deposit (87.6\%) & 'Non Refund' level behaves anomalously (see Table) & feature \\
+agent & categorical & 333 & 13.69 & top 9 (31.0\%) & 333 IDs; missing = no agent & feature \\
+company & categorical & 352 & 94.31 & top 40 (13.6\%) & 352 IDs; missing = no company & feature \\
+days\_in\_waiting\_list & numeric & 128 & 0.00 & 0 to 391 (median 0) & 3698 rows above 0 & feature (risk) \\
+customer\_type & categorical & 4 & 0.00 & top Transient (75.1\%) &  & feature \\
+adr & numeric & 8879 & 0.00 & -6.38 to 5400 (median 94.575) & 1 negative, 1 $>$ 1000, 1959 zero & feature \\
+required\_car\_parking\_spaces & numeric & 5 & 0.00 & 0 to 8 (median 0) & 7416 rows above 0 & excluded (leakage) \\
+total\_of\_special\_requests & numeric & 6 & 0.00 & 0 to 5 (median 0) & updated until check-in or cancellation & feature (risk) \\
+reservation\_status & categorical & 3 & 0.00 & top Check-Out (63.0\%) & deterministic function of the target & excluded (leakage) \\
+reservation\_status\_date & date & 926 & 0.00 & 2014-10-17 to 2017-09-14 & recorded at the final status & excluded (leakage) \\
+\bottomrule
+\end{tabular}
+\end{table}

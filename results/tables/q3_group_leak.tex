@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Random forest (100 trees) cross-validated on the training partition with grouped and with ordinary folds. Ordinary folds put repeated materials on both sides.}
+\label{tab:q3_group_leak}
+\begin{tabular}{lrrrr}
+\toprule
+Cross-validation & RMSE (K) & sd & MAE (K) & R2 \\
+\midrule
+GroupKFold (groups = feature vector) & 10.290 & 0.751 & 5.993 & 0.908 \\
+ordinary KFold (INVALID here) & 9.752 & 0.538 & 5.591 & 0.917 \\
+\bottomrule
+\end{tabular}
+\end{table}

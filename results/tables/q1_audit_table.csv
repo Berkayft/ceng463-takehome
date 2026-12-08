@@ -1,0 +1,33 @@
+Column,Type,Unique,Missing %,Values,Notes,Role
+hotel,categorical,2,0.0,top City Hotel (66.4%),,feature
+is_canceled,target,2,0.0,0 to 1 (median 0),,target
+lead_time,numeric,479,0.0,0 to 737 (median 69),"right-skewed, max 737 days",feature
+arrival_date_year,numeric,3,0.0,2015 to 2017 (median 2016),2015 to 2017 only,excluded (other)
+arrival_date_month,categorical,12,0.0,top August (11.6%),,feature
+arrival_date_week_number,numeric,53,0.0,1 to 53 (median 28),redundant with month and day,feature
+arrival_date_day_of_month,numeric,31,0.0,1 to 31 (median 16),,feature
+stays_in_weekend_nights,numeric,17,0.0,0 to 19 (median 1),,feature
+stays_in_week_nights,numeric,35,0.0,0 to 50 (median 2),715 zero-night stays (with weekend),feature
+adults,numeric,14,0.0,0 to 55 (median 2),403 zero; 12 above 10,feature
+children,numeric,5,0.003350364352123293,0 to 10 (median 0),4 missing; max 10,feature
+babies,numeric,5,0.0,0 to 10 (median 0),2 rows with 9 or more,feature
+meal,categorical,5,0.0,top BB (77.3%),'Undefined' in 1169 rows (same as SC),feature
+country,categorical,177,0.40874445095904177,top PRT (40.9%),"177 levels, many rare",feature (risk)
+market_segment,categorical,8,0.0,top Online TA (47.3%),'Undefined' in 2 rows,feature
+distribution_channel,categorical,5,0.0,top TA/TO (82.0%),'Undefined' in 5 rows,feature
+is_repeated_guest,numeric,2,0.0,0 to 1 (median 0),,feature
+previous_cancellations,numeric,15,0.0,0 to 26 (median 0),6484 rows above 0,feature
+previous_bookings_not_canceled,numeric,73,0.0,0 to 72 (median 0),,feature
+reserved_room_type,categorical,10,0.0,top A (72.0%),,feature
+assigned_room_type,categorical,12,0.0,top A (62.0%),differs from reserved in 14917 rows,excluded (leakage)
+booking_changes,numeric,21,0.0,0 to 21 (median 0),updated until check-in or cancellation,feature (risk)
+deposit_type,categorical,3,0.0,top No Deposit (87.6%),'Non Refund' level behaves anomalously (see Table),feature
+agent,categorical,333,13.686238378423655,top 9 (31.0%),333 IDs; missing = no agent,feature
+company,categorical,352,94.30689337465449,top 40 (13.6%),352 IDs; missing = no company,feature
+days_in_waiting_list,numeric,128,0.0,0 to 391 (median 0),3698 rows above 0,feature (risk)
+customer_type,categorical,4,0.0,top Transient (75.1%),,feature
+adr,numeric,8879,0.0,-6.38 to 5400 (median 94.575),"1 negative, 1 > 1000, 1959 zero",feature
+required_car_parking_spaces,numeric,5,0.0,0 to 8 (median 0),7416 rows above 0,excluded (leakage)
+total_of_special_requests,numeric,6,0.0,0 to 5 (median 0),updated until check-in or cancellation,feature (risk)
+reservation_status,categorical,3,0.0,top Check-Out (63.0%),deterministic function of the target,excluded (leakage)
+reservation_status_date,date,926,0.0,2014-10-17 to 2017-09-14,recorded at the final status,excluded (leakage)

@@ -1,0 +1,9 @@
+Leaf,Path (conditions),Training rows,P(cancelled),Prediction
+1,"lead_time <= 2.5; country not in {POL, PRT, ROU, RUS, +16 more}",2424,0.03217821782178218,not cancelled
+2,"lead_time <= 2.5; country in {POL, PRT, ROU, RUS, +16 more}",4194,0.08559847401049117,not cancelled
+3,2.5 < lead_time <= 9.5; total_of_special_requests <= 0.5,2793,0.16791979949874686,not cancelled
+4,2.5 < lead_time <= 9.5; total_of_special_requests > 0.5,2664,0.08483483483483484,not cancelled
+5,"lead_time > 9.5; market_segment not in {Online TA}; country not in {PRT, ROU, RUS, SAU, +15 more}",8597,0.04455042456670932,not cancelled
+6,"lead_time > 9.5; market_segment not in {Online TA}; country in {PRT, ROU, RUS, SAU, +15 more}",6302,0.4052681688352904,not cancelled
+7,lead_time > 9.5; total_of_special_requests <= 0.5; market_segment in {Online TA},9032,0.6093888396811338,cancelled
+8,lead_time > 9.5; total_of_special_requests > 0.5; market_segment in {Online TA},16330,0.29583588487446416,not cancelled

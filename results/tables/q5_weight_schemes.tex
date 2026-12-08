@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Sensitivity of the selection to the weights: winner and runner-up under alternative weighting schemes. Under 10,000 random weight vectors (uniform on the simplex) the candidates win in LogReg 29.3\%, NaiveBayes 0.2\%, kNN 3.3\%, Tree 63.8\%, RandomForest 2.3\%, GradBoost 1.0\% of draws.}
+\label{tab:q5_weight_schemes}
+\begin{tabular}{lllr}
+\toprule
+Weighting scheme & Winner & Runner-up & Margin \\
+\midrule
+default (frozen) & Tree & LogReg & 0.102 \\
+performance only & GradBoost & RandomForest & 0.049 \\
+equal weights & Tree & LogReg & 0.035 \\
+performance + robustness & GradBoost & RandomForest & 0.001 \\
+interpretability-heavy & Tree & LogReg & 0.086 \\
+cost-heavy & Tree & LogReg & 0.092 \\
+\bottomrule
+\end{tabular}
+\end{table}

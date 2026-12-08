@@ -1,0 +1,331 @@
+{
+  "tree_criteria": [
+    {
+      "Criterion": "entropy",
+      "max_depth": "12",
+      "min leaf": 5,
+      "ccp_alpha": 0.0001,
+      "CV F1": 0.7504577433003738,
+      "sd": 0.010048384686286996,
+      "Train F1": 0.7770119046624325,
+      "Leaves": 396,
+      "Depth": 12
+    },
+    {
+      "Criterion": "gini",
+      "max_depth": "20",
+      "min leaf": 5,
+      "ccp_alpha": 0.0001,
+      "CV F1": 0.7490886584267389,
+      "sd": 0.009205057033614928,
+      "Train F1": 0.7791014952586947,
+      "Leaves": 219,
+      "Depth": 19
+    }
+  ],
+  "small_tree_val_f1": 0.667398896008671,
+  "rf_correlation": [
+    {
+      "max_features": "1",
+      "Features per split": 1,
+      "Mean tree correlation": 0.3563138753993968,
+      "Mean single-tree Macro-F1": 0.6529732317699439,
+      "Mean across-tree variance": 0.06239960840172399,
+      "Forest Macro-F1": 0.7165845523967611,
+      "Fit (s)": 0.7591331005096436
+    },
+    {
+      "max_features": "sqrt",
+      "Features per split": 5,
+      "Mean tree correlation": 0.4592218819203558,
+      "Mean single-tree Macro-F1": 0.7102962497019736,
+      "Mean across-tree variance": 0.07819452488130317,
+      "Forest Macro-F1": 0.7780972548020619,
+      "Fit (s)": 1.3007161617279053
+    },
+    {
+      "max_features": "0.33",
+      "Features per split": 8,
+      "Mean tree correlation": 0.4726691326248416,
+      "Mean single-tree Macro-F1": 0.7151886265714463,
+      "Mean across-tree variance": 0.08142847201466855,
+      "Forest Macro-F1": 0.7829862875396765,
+      "Fit (s)": 1.9840679168701172
+    },
+    {
+      "max_features": "0.66",
+      "Features per split": 17,
+      "Mean tree correlation": 0.48215831324073466,
+      "Mean single-tree Macro-F1": 0.7186110531294625,
+      "Mean across-tree variance": 0.08522476241691972,
+      "Forest Macro-F1": 0.7846394021261236,
+      "Fit (s)": 3.342857837677002
+    },
+    {
+      "max_features": "1.0",
+      "Features per split": 26,
+      "Mean tree correlation": 0.48132877336723373,
+      "Mean single-tree Macro-F1": 0.7169250054186904,
+      "Mean across-tree variance": 0.08738768541945713,
+      "Forest Macro-F1": 0.7810340435368568,
+      "Fit (s)": 4.462945938110352
+    }
+  ],
+  "boosting_best": {
+    "AdaBoost": {
+      "clf__learning_rate": 1.0,
+      "clf__n_estimators": 383,
+      "clf__estimator__max_depth": 4
+    },
+    "GradBoost": {
+      "clf__learning_rate": 0.05,
+      "clf__n_estimators": 386,
+      "clf__max_depth": 9
+    }
+  },
+  "comparison": [
+    {
+      "Model": "LogReg (Q2 ref.)",
+      "CV F1": 0.7197483480380622,
+      "CV sd": 0.0055264228990122045,
+      "Val F1": 0.7176533759618777,
+      "Val Acc.": 0.7477931904161412,
+      "Val AUC": 0.8319099335916793,
+      "Fit (s)": 0.5186929579940625,
+      "Predict (ms/1k)": 1.4483310196497026
+    },
+    {
+      "Model": "Tree",
+      "CV F1": 0.7504577433003738,
+      "CV sd": 0.010048384686286996,
+      "Val F1": 0.7591963788809208,
+      "Val Acc.": 0.8174939814284077,
+      "Val AUC": 0.8661991451152444,
+      "Fit (s)": 0.3190349159995094,
+      "Predict (ms/1k)": 1.066223376360212
+    },
+    {
+      "Model": "RandomForest",
+      "CV F1": 0.7791876794747326,
+      "CV sd": 0.007328273967435992,
+      "Val F1": 0.7845800962396008,
+      "Val Acc.": 0.8353204172876304,
+      "Val AUC": 0.8883186474817187,
+      "Fit (s)": 3.288851124991197,
+      "Predict (ms/1k)": 5.280857102302287
+    },
+    {
+      "Model": "AdaBoost",
+      "CV F1": 0.7647275211110771,
+      "CV sd": 0.00695326888741283,
+      "Val F1": 0.7710143716728097,
+      "Val Acc.": 0.8267224578699989,
+      "Val AUC": 0.8818575112578975,
+      "Fit (s)": 20.020322958007455,
+      "Predict (ms/1k)": 7.978858533566795
+    },
+    {
+      "Model": "GradBoost",
+      "CV F1": 0.7830840597861165,
+      "CV sd": 0.006116818630021394,
+      "Val F1": 0.7882486002032953,
+      "Val Acc.": 0.837842485383469,
+      "Val AUC": 0.8948465530483252,
+      "Fit (s)": 44.25143499998376,
+      "Predict (ms/1k)": 7.858425024735642
+    }
+  ],
+  "importance_top_rf_perm": [
+    "agent",
+    "lead_time",
+    "country",
+    "market_segment",
+    "total_of_special_requests",
+    "customer_type",
+    "booking_changes",
+    "adr"
+  ],
+  "noise_importance": [
+    {
+      "Feature": "agent",
+      "Built-in importance": 0.06609670944929774,
+      "Built-in rank": 7,
+      "Permutation importance": 0.09175386843881037,
+      "Permutation rank": 1
+    },
+    {
+      "Feature": "lead_time",
+      "Built-in importance": 0.14428419982242305,
+      "Built-in rank": 1,
+      "Permutation importance": 0.08408469145353732,
+      "Permutation rank": 2
+    },
+    {
+      "Feature": "country",
+      "Built-in importance": 0.1015121357286748,
+      "Built-in rank": 2,
+      "Permutation importance": 0.07808307675877768,
+      "Permutation rank": 3
+    },
+    {
+      "Feature": "noise_continuous",
+      "Built-in importance": 0.069589322784507,
+      "Built-in rank": 6,
+      "Permutation importance": 0.0010273698497427653,
+      "Permutation rank": 18
+    },
+    {
+      "Feature": "noise_id_1000_levels",
+      "Built-in importance": 0.06984274249731531,
+      "Built-in rank": 5,
+      "Permutation importance": -0.0008460933607670861,
+      "Permutation rank": 28
+    }
+  ],
+  "grouped_permutation": [
+    {
+      "Features": "arrival_date_month + arrival_date_week_number",
+      "Individual importances": "0.0014, 0.0084",
+      "Sum of individual": 0.009784733027417758,
+      "Joint (permuted together)": 0.012178215575256269
+    },
+    {
+      "Features": "market_segment + distribution_channel",
+      "Individual importances": "0.0766, 0.0007",
+      "Sum of individual": 0.07726489983182759,
+      "Joint (permuted together)": 0.07596086479550437
+    }
+  ],
+  "best": [
+    {
+      "model": "LogReg",
+      "representation": "one-hot + scaled",
+      "params": {
+        "clf__C": 0.1,
+        "clf__class_weight": "balanced"
+      },
+      "cv_f1": 0.7197483480380622,
+      "cv_f1_sd": 0.0055264228990122045,
+      "folds_f1": [
+        0.7250870566194267,
+        0.7143646906884586,
+        0.7190165782081692,
+        0.7132670624574904,
+        0.7270063522167663
+      ],
+      "fit_seconds": 0.5186929579940625,
+      "predict_seconds": 0.02526758296880871,
+      "val": {
+        "Accuracy": 0.7477931904161412,
+        "Macro-F1": 0.7176533759618777,
+        "ROC-AUC": 0.8319099335916793,
+        "PR-AUC (AP)": 0.6433101475961384
+      }
+    },
+    {
+      "model": "Tree",
+      "representation": "ordinal",
+      "params": {
+        "clf__ccp_alpha": 0.0001,
+        "clf__criterion": "entropy",
+        "clf__max_depth": 12,
+        "clf__min_samples_leaf": 5
+      },
+      "cv_f1": 0.7504577433003738,
+      "cv_f1_sd": 0.010048384686286996,
+      "folds_f1": [
+        0.769180710970812,
+        0.7445805307194326,
+        0.7527443367651792,
+        0.7427564175332998,
+        0.7430267205131459
+      ],
+      "fit_seconds": 0.3190349159995094,
+      "predict_seconds": 0.01860133302398026,
+      "val": {
+        "Accuracy": 0.8174939814284077,
+        "Macro-F1": 0.7591963788809208,
+        "ROC-AUC": 0.8661991451152444,
+        "PR-AUC (AP)": 0.6959314232826043
+      }
+    },
+    {
+      "model": "RandomForest",
+      "representation": "ordinal",
+      "params": {
+        "clf__max_depth": 20,
+        "clf__max_features": 0.66
+      },
+      "cv_f1": 0.7791876794747326,
+      "cv_f1_sd": 0.007328273967435992,
+      "folds_f1": [
+        0.7907566142993689,
+        0.7712444635791118,
+        0.7845427374002685,
+        0.7735616759880273,
+        0.7758329061068866
+      ],
+      "fit_seconds": 3.288851124991197,
+      "predict_seconds": 0.0921298330067657,
+      "val": {
+        "Accuracy": 0.8353204172876304,
+        "Macro-F1": 0.7845800962396008,
+        "ROC-AUC": 0.8883186474817187,
+        "PR-AUC (AP)": 0.7633546703421448
+      }
+    },
+    {
+      "model": "AdaBoost",
+      "representation": "ordinal",
+      "params": {
+        "clf__learning_rate": 1.0,
+        "clf__n_estimators": 383,
+        "clf__estimator__max_depth": 4
+      },
+      "cv_f1": 0.7647275211110771,
+      "cv_f1_sd": 0.00695326888741283,
+      "folds_f1": [
+        0.773975755199361,
+        0.7536307172354767,
+        0.7673817120827642,
+        0.7607399086667985,
+        0.7679095123709848
+      ],
+      "fit_seconds": 20.020322958007455,
+      "predict_seconds": 0.1391991659766063,
+      "val": {
+        "Accuracy": 0.8267224578699989,
+        "Macro-F1": 0.7710143716728097,
+        "ROC-AUC": 0.8818575112578975,
+        "PR-AUC (AP)": 0.7448652806480602
+      }
+    },
+    {
+      "model": "GradBoost",
+      "representation": "ordinal",
+      "params": {
+        "clf__learning_rate": 0.05,
+        "clf__n_estimators": 386,
+        "clf__max_depth": 9
+      },
+      "cv_f1": 0.7830840597861165,
+      "cv_f1_sd": 0.006116818630021394,
+      "folds_f1": [
+        0.7930573891016237,
+        0.779793446546625,
+        0.7861269902579289,
+        0.7750409541825588,
+        0.7814015188418462
+      ],
+      "fit_seconds": 44.25143499998376,
+      "predict_seconds": 0.13709808298153803,
+      "val": {
+        "Accuracy": 0.837842485383469,
+        "Macro-F1": 0.7882486002032953,
+        "ROC-AUC": 0.8948465530483252,
+        "PR-AUC (AP)": 0.7747385673703646
+      }
+    }
+  ],
+  "runtime_seconds": 1387.2
+}

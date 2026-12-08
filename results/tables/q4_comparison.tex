@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Tree models and the strongest non-tree model from Question 2 (logistic regression) at their CV-selected configurations: CV on the training partition, then refitted on the training partition and scored on the validation partition (17,446 rows). Times on the machine in Section 4; the random forest uses 8 threads, the other models one. F1: Macro-F1; AUC: ROC-AUC; Predict: milliseconds per 1,000 validation rows.}
+\label{tab:q4_comparison}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & CV F1 & CV sd & Val F1 & Val Acc. & Val AUC & Fit (s) & Predict (ms/1k) \\
+\midrule
+LogReg (Q2 ref.) & 0.7197 & 0.0055 & 0.7177 & 0.7478 & 0.8319 & 0.52 & 1.45 \\
+Tree & 0.7505 & 0.0100 & 0.7592 & 0.8175 & 0.8662 & 0.32 & 1.07 \\
+RandomForest & 0.7792 & 0.0073 & 0.7846 & 0.8353 & 0.8883 & 3.29 & 5.28 \\
+AdaBoost & 0.7647 & 0.0070 & 0.7710 & 0.8267 & 0.8819 & 20.02 & 7.98 \\
+GradBoost & 0.7831 & 0.0061 & 0.7882 & 0.8378 & 0.8948 & 44.25 & 7.86 \\
+\bottomrule
+\end{tabular}
+\end{table}

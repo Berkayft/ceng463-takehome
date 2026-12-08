@@ -1,0 +1,15 @@
+*.pyc
+.DS_Store
+.venv/
+CENG463_Fall_2026_27_TakeHome.pdf
+__pycache__/
+dist/
+report/*.aux
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.toc
+report/main_reference.*
+results/*.log
+results/cache/

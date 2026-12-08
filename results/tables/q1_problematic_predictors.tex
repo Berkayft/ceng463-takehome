@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cancellation rate conditional on potentially problematic predictors (training partition only; overall rate 27.5\%).}
+\label{tab:q1_problematic_predictors}
+\begin{tabular}{llrrl}
+\toprule
+Predictor & Condition & Rows (train) & Cancelled \% & Decision \\
+\midrule
+reservation\_status & = Canceled & 13777 & 100.0 & excluded \\
+reservation\_status & = No-Show & 627 & 100.0 & excluded \\
+reservation\_status & = Check-Out & 37932 & 0.0 & excluded \\
+assigned\_room\_type & = reserved type & 44450 & 31.5 & excluded \\
+assigned\_room\_type & differs from reserved & 7886 & 4.9 & excluded \\
+required\_car\_parking\_spaces & = 0 & 48020 & 30.0 & excluded \\
+required\_car\_parking\_spaces & $>$ 0 & 4316 & 0.0 & excluded \\
+deposit\_type & = Non Refund & 606 & 95.5 & kept, flagged \\
+deposit\_type & = No Deposit & 51666 & 26.7 & kept, flagged \\
+country & = PRT & 16409 & 35.8 & kept, flagged \\
+country & other & 35652 & 23.9 & kept, flagged \\
+booking\_changes & = 0 & 42818 & 30.2 & kept, flagged \\
+booking\_changes & $>$ 0 & 9518 & 15.7 & kept, flagged \\
+days\_in\_waiting\_list & $>$ 0 & 497 & 35.2 & kept, flagged \\
+total\_of\_special\_requests & = 0 & 26217 & 33.2 & kept, flagged \\
+total\_of\_special\_requests & $>$ 0 & 26119 & 21.9 & kept, flagged \\
+\bottomrule
+\end{tabular}
+\end{table}

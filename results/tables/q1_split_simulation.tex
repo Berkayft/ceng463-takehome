@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Absolute deviation of the validation partition from the full-sample proportion over 1000 repeated 60/20/20 splits (percentage points). The second regime draws a fresh random subsample of 500 rows in each repetition.}
+\label{tab:q1_split_simulation}
+\begin{tabular}{lllrrr}
+\toprule
+Regime & Sampling & Quantity & Mean |dev| (pp) & 95th pct (pp) & Max (pp) \\
+\midrule
+full & random & target & 0.244 & 0.621 & 1.489 \\
+full & random & Non Refund share & 0.060 & 0.135 & 0.250 \\
+full & stratified & target & 0.002 & 0.002 & 0.002 \\
+full & stratified & Non Refund share & 0.059 & 0.141 & 0.238 \\
+n=500 & random & target & 3.074 & 7.600 & 12.400 \\
+n=500 & random & Non Refund share & 0.782 & 1.800 & 5.000 \\
+n=500 & stratified & target & 0.279 & 0.600 & 0.600 \\
+n=500 & stratified & Non Refund share & 0.769 & 1.800 & 3.400 \\
+\bottomrule
+\end{tabular}
+\end{table}

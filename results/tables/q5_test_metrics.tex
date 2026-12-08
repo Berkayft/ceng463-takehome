@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{One-off evaluation of the frozen candidates on the untouched test partition (17,446 rows), fitted on the training partition with the frozen configurations; the selected model (Tree) was fixed before this run. 95\% CI: percentile bootstrap over test bookings (2,000 resamples).}
+\label{tab:q5_test_metrics}
+\begin{tabular}{lrlrrrrr}
+\toprule
+Model & Test Macro-F1 & 95\% CI & Accuracy & ROC-AUC & PR-AUC & Recall canc. & Recall not canc. \\
+\midrule
+LogReg & 0.7237 & [0.715, 0.732] & 0.7527 & 0.8382 & 0.6549 & 0.7788 & 0.7428 \\
+NaiveBayes & 0.7040 & [0.696, 0.712] & 0.7489 & 0.7899 & 0.6160 & 0.6529 & 0.7854 \\
+kNN & 0.7244 & [0.716, 0.733] & 0.8000 & 0.8265 & 0.6642 & 0.5019 & 0.9132 \\
+Tree (selected) & 0.7575 & [0.750, 0.765] & 0.8157 & 0.8642 & 0.6989 & 0.5923 & 0.9005 \\
+RandomForest & 0.7832 & [0.776, 0.791] & 0.8347 & 0.8890 & 0.7647 & 0.6304 & 0.9124 \\
+AdaBoost & 0.7696 & [0.762, 0.777] & 0.8255 & 0.8842 & 0.7480 & 0.6047 & 0.9094 \\
+GradBoost & 0.7897 & [0.782, 0.797] & 0.8387 & 0.8980 & 0.7785 & 0.6466 & 0.9117 \\
+\bottomrule
+\end{tabular}
+\end{table}

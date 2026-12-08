@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Min-max normalised criteria (1 = best candidate on that criterion; cost combines fit and predict time on a log scale) and the weighted score with weights performance 0.40, robustness 0.20, interpretability 0.15, cost 0.15, simplicity 0.10. Selected: Tree.}
+\label{tab:q5_selection}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & performance & robustness & interpretability & cost & simplicity & Weighted score & Rank \\
+\midrule
+LogReg & 0.281 & 0.680 & 1.000 & 0.873 & 1.000 & 0.629 & 2 \\
+NaiveBayes & 0.000 & 0.000 & 1.000 & 0.995 & 0.000 & 0.299 & 7 \\
+kNN & 0.270 & 1.000 & 0.000 & 0.500 & 0.500 & 0.433 & 6 \\
+Tree & 0.624 & 0.489 & 1.000 & 0.894 & 1.000 & 0.731 & 1 \\
+RandomForest & 0.951 & 0.475 & 0.000 & 0.320 & 0.500 & 0.574 & 3 \\
+AdaBoost & 0.762 & 0.527 & 0.000 & 0.360 & 0.000 & 0.464 & 5 \\
+GradBoost & 1.000 & 0.428 & 0.000 & 0.272 & 0.000 & 0.526 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}

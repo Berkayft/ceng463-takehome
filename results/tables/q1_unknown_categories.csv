@@ -1,0 +1,12 @@
+Column,Levels (train),Infrequent,One-hot cols,Unseen (val),Val rows unseen
+hotel,2,0,2,0,0
+arrival_date_month,12,0,12,0,0
+meal,4,0,4,0,0
+country,162,98,65,12,13
+market_segment,7,0,7,1,1
+distribution_channel,5,1,5,0,0
+reserved_room_type,9,1,9,0,0
+deposit_type,3,0,3,0,0
+agent,302,197,106,17,18
+company,290,257,34,36,42
+customer_type,4,0,4,0,0

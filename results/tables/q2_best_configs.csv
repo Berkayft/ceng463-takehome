@@ -1,0 +1,5 @@
+Model,Representation,Selected configuration,CV F1,sd,Train F1,CV AUC
+Dummy,none,strategy=most_frequent,0.4202153584302282,1.2442064061246725e-05,0.4202153586921584,0.5
+LogReg,one-hot + scaled,"C=0.1, class_weight=balanced",0.7197483480380622,0.0055264228990122045,0.7220568621108392,0.8318097205864785
+NaiveBayes,"categorical: continuous binned, counts kept","alpha=0.1, n_bins=20",0.6956801653320719,0.006287739186362486,0.6981778354099244,0.7837674841512983
+kNN,one-hot + scaled,"n_neighbors=21, weights=distance",0.7189975968800869,0.004832732303119491,,0.8217293382051668

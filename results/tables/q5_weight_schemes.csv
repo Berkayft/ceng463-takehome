@@ -1,0 +1,7 @@
+Weighting scheme,Winner,Runner-up,Margin
+default (frozen),Tree,LogReg,0.10227776029160696
+performance only,GradBoost,RandomForest,0.048838956599323136
+equal weights,Tree,LogReg,0.03461014128588524
+performance + robustness,GradBoost,RandomForest,0.0007431579420941192
+interpretability-heavy,Tree,LogReg,0.08601493423934137
+cost-heavy,Tree,LogReg,0.09226840178340323

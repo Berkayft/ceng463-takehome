@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Validation Macro-F1 when each feature value is independently set to missing with the given probability at prediction time (mean over 3 masks; the same masks for every model; models trained on clean data impute as in their pipelines). Mean retention: corrupted Macro-F1 divided by clean Macro-F1, averaged over the four corrupted levels.}
+\label{tab:q5_robustness}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Clean & 10\% missing & 20\% missing & 30\% missing & 40\% missing & Mean retention \\
+\midrule
+LogReg & 0.7177 & 0.6881 & 0.6565 & 0.6299 & 0.6042 & 0.8983 \\
+NaiveBayes & 0.6980 & 0.6420 & 0.5781 & 0.5139 & 0.4472 & 0.7812 \\
+kNN & 0.7203 & 0.7081 & 0.6949 & 0.6819 & 0.6616 & 0.9533 \\
+Tree & 0.7592 & 0.7158 & 0.6748 & 0.6367 & 0.6007 & 0.8654 \\
+RandomForest & 0.7846 & 0.7354 & 0.6943 & 0.6564 & 0.6221 & 0.8630 \\
+AdaBoost & 0.7710 & 0.7278 & 0.6880 & 0.6528 & 0.6202 & 0.8718 \\
+GradBoost & 0.7882 & 0.7379 & 0.6910 & 0.6508 & 0.6155 & 0.8548 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cleaning rules in the order applied (counts after previous rules).}
+\label{tab:q1_cleaning_log}
+\begin{tabular}{lrl}
+\toprule
+Cleaning rule (applied in order) & Rows & Action \\
+\midrule
+Drop exact duplicate rows (all 32 raw columns; keep first) & 31994 & dropped \\
+Drop bookings with zero guests (adults+children+babies = 0) & 166 & dropped \\
+Drop impossible average daily rate (adr $<$ 0 or adr $>$ 1000) & 2 & dropped \\
+meal 'Undefined' -$>$ 'SC' (same meaning per data descriptor) & 492 & recoded \\
+market\_segment 'Undefined' -$>$ missing & 2 & recoded \\
+distribution\_channel 'Undefined' -$>$ missing & 5 & recoded \\
+\bottomrule
+\end{tabular}
+\end{table}

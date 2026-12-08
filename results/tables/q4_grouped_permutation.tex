@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Random forest: permutation importance (drop in validation Macro-F1) of related features permuted one at a time and together (same shuffle for the whole group; 5 repeats).}
+\label{tab:q4_grouped_permutation}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.5cm}lrr}
+\toprule
+Features & Individual importances & Sum of individual & Joint (permuted together) \\
+\midrule
+arrival\_date\_month + arrival\_date\_week\_number & 0.0014, 0.0084 & 0.0098 & 0.0122 \\
+market\_segment + distribution\_channel & 0.0766, 0.0007 & 0.0773 & 0.0760 \\
+\bottomrule
+\end{tabular}
+\end{table}

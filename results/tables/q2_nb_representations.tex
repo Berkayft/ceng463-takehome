@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Naive Bayes: best configuration of each feature representation (5-fold CV, training partition).}
+\label{tab:q2_nb_representations}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.8cm}rrr}
+\toprule
+Representation & Best config & CV Macro-F1 & sd & CV ROC-AUC \\
+\midrule
+categorical: continuous binned, counts kept & alpha=0.1, n\_bins=20 & 0.6957 & 0.0063 & 0.7838 \\
+categorical: all numerics binned & alpha=0.01, n\_bins=10 & 0.6934 & 0.0060 & 0.7778 \\
+gaussian: scaled numerics + one-hot & var\_smoothing=0.1 & 0.5366 & 0.0101 & 0.7469 \\
+\bottomrule
+\end{tabular}
+\end{table}

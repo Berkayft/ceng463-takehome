@@ -1,0 +1,42 @@
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Boosting grids. Each configuration is fitted once per CV fold with 400 rounds and evaluated after every round (staged predictions); Best n is the round with the highest mean CV Macro-F1. Train (selected configuration only): mean Macro-F1 on a random sample of 5,000 rows of each fitting fold.}
+\label{tab:q4_boosting_grid}
+\begin{tabular}{lrrr>{\raggedleft\arraybackslash}p{1.6cm}r>{\raggedleft\arraybackslash}p{1.6cm}>{\raggedleft\arraybackslash}p{1.6cm}}
+\toprule
+Model & max\_depth & learning\_rate & Best n\_estimators & CV Macro-F1 at best n & sd & CV Macro-F1 at n=400 & Train Macro-F1 at best n \\
+\midrule
+AdaBoost & 1 & 0.1 & 399 & 0.5517 & 0.0050 & 0.5514 & -- \\
+AdaBoost & 1 & 0.5 & 371 & 0.6892 & 0.0056 & 0.6870 & -- \\
+AdaBoost & 1 & 1 & 382 & 0.7146 & 0.0062 & 0.7138 & -- \\
+AdaBoost & 2 & 0.1 & 396 & 0.6802 & 0.0041 & 0.6801 & -- \\
+AdaBoost & 2 & 0.5 & 394 & 0.7254 & 0.0052 & 0.7250 & -- \\
+AdaBoost & 2 & 1 & 325 & 0.7390 & 0.0042 & 0.7384 & -- \\
+AdaBoost & 3 & 0.1 & 400 & 0.7091 & 0.0041 & 0.7091 & -- \\
+AdaBoost & 3 & 0.5 & 361 & 0.7451 & 0.0050 & 0.7444 & -- \\
+AdaBoost & 3 & 1 & 384 & 0.7497 & 0.0062 & 0.7496 & -- \\
+AdaBoost & 4 & 0.1 & 394 & 0.7358 & 0.0037 & 0.7355 & -- \\
+AdaBoost & 4 & 0.5 & 399 & 0.7579 & 0.0045 & 0.7576 & -- \\
+AdaBoost & 4 & 1 & 383 & 0.7647 & 0.0070 & 0.7642 & 0.7731 \\
+AdaBoost & 5 & 0.1 & 397 & 0.7475 & 0.0053 & 0.7469 & -- \\
+AdaBoost & 5 & 0.5 & 368 & 0.7633 & 0.0054 & 0.7628 & -- \\
+AdaBoost & 5 & 1 & 284 & 0.7636 & 0.0057 & 0.7626 & -- \\
+GradBoost & 2 & 0.05 & 400 & 0.7315 & 0.0030 & 0.7315 & -- \\
+GradBoost & 2 & 0.1 & 398 & 0.7451 & 0.0038 & 0.7450 & -- \\
+GradBoost & 2 & 0.3 & 400 & 0.7631 & 0.0044 & 0.7631 & -- \\
+GradBoost & 3 & 0.05 & 400 & 0.7546 & 0.0038 & 0.7546 & -- \\
+GradBoost & 3 & 0.1 & 400 & 0.7641 & 0.0041 & 0.7641 & -- \\
+GradBoost & 3 & 0.3 & 379 & 0.7720 & 0.0049 & 0.7713 & -- \\
+GradBoost & 5 & 0.05 & 392 & 0.7711 & 0.0054 & 0.7709 & -- \\
+GradBoost & 5 & 0.1 & 398 & 0.7769 & 0.0054 & 0.7769 & -- \\
+GradBoost & 5 & 0.3 & 290 & 0.7767 & 0.0062 & 0.7757 & -- \\
+GradBoost & 7 & 0.05 & 400 & 0.7798 & 0.0068 & 0.7798 & -- \\
+GradBoost & 7 & 0.1 & 397 & 0.7825 & 0.0055 & 0.7823 & -- \\
+GradBoost & 7 & 0.3 & 191 & 0.7780 & 0.0054 & 0.7749 & -- \\
+GradBoost & 9 & 0.05 & 386 & 0.7831 & 0.0061 & 0.7829 & 0.9452 \\
+GradBoost & 9 & 0.1 & 212 & 0.7814 & 0.0061 & 0.7787 & -- \\
+GradBoost & 9 & 0.3 & 388 & 0.7773 & 0.0067 & 0.7762 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

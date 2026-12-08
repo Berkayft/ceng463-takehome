@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{All root-to-leaf paths of the depth-3 tree (entropy) fitted on the training partition; categorical splits are translated from ordinal codes back to levels. Validation Macro-F1 of this small tree: 0.667.}
+\label{tab:q4_tree_paths}
+\begin{tabular}{r>{\raggedright\arraybackslash}p{8.4cm}rrl}
+\toprule
+Leaf & Path (conditions) & Training rows & P(cancelled) & Prediction \\
+\midrule
+1 & lead\_time $<$= 2.5; country not in \{POL, PRT, ROU, RUS, +16 more\} & 2424 & 0.032 & not cancelled \\
+2 & lead\_time $<$= 2.5; country in \{POL, PRT, ROU, RUS, +16 more\} & 4194 & 0.086 & not cancelled \\
+3 & 2.5 $<$ lead\_time $<$= 9.5; total\_of\_special\_requests $<$= 0.5 & 2793 & 0.168 & not cancelled \\
+4 & 2.5 $<$ lead\_time $<$= 9.5; total\_of\_special\_requests $>$ 0.5 & 2664 & 0.085 & not cancelled \\
+5 & lead\_time $>$ 9.5; market\_segment not in \{Online TA\}; country not in \{PRT, ROU, RUS, SAU, +15 more\} & 8597 & 0.045 & not cancelled \\
+6 & lead\_time $>$ 9.5; market\_segment not in \{Online TA\}; country in \{PRT, ROU, RUS, SAU, +15 more\} & 6302 & 0.405 & not cancelled \\
+7 & lead\_time $>$ 9.5; total\_of\_special\_requests $<$= 0.5; market\_segment in \{Online TA\} & 9032 & 0.609 & cancelled \\
+8 & lead\_time $>$ 9.5; total\_of\_special\_requests $>$ 0.5; market\_segment in \{Online TA\} & 16330 & 0.296 & not cancelled \\
+\bottomrule
+\end{tabular}
+\end{table}

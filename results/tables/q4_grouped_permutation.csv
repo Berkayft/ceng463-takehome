@@ -1,0 +1,3 @@
+Features,Individual importances,Sum of individual,Joint (permuted together)
+arrival_date_month + arrival_date_week_number,"0.0014, 0.0084",0.009784733027417758,0.012178215575256269
+market_segment + distribution_channel,"0.0766, 0.0007",0.07726489983182759,0.07596086479550437

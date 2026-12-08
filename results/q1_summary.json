@@ -1,0 +1,392 @@
+{
+  "duplicates": {
+    "exact_duplicate_rows": 31994,
+    "rows_in_duplicate_groups": 40165,
+    "duplicate_groups": 8171,
+    "largest_group": 180
+  },
+  "class_distribution": [
+    {
+      "Data": "raw",
+      "Rows": 119390,
+      "Not cancelled": 75166,
+      "Cancelled": 44224,
+      "Cancelled %": 37.041628277075134
+    },
+    {
+      "Data": "cleaned",
+      "Rows": 87228,
+      "Not cancelled": 63220,
+      "Cancelled": 24008,
+      "Cancelled %": 27.523272343742832
+    },
+    {
+      "Data": "cleaned, City Hotel",
+      "Rows": 53273,
+      "Not cancelled": 37239,
+      "Cancelled": 16034,
+      "Cancelled %": 30.097798134139246
+    },
+    {
+      "Data": "cleaned, Resort Hotel",
+      "Rows": 33955,
+      "Not cancelled": 25981,
+      "Cancelled": 7974,
+      "Cancelled %": 23.484022971580032
+    }
+  ],
+  "problematic_predictors": [
+    {
+      "Predictor": "reservation_status",
+      "Condition": "= Canceled",
+      "Rows (train)": 13777,
+      "Cancelled %": 100.0,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "reservation_status",
+      "Condition": "= No-Show",
+      "Rows (train)": 627,
+      "Cancelled %": 100.0,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "reservation_status",
+      "Condition": "= Check-Out",
+      "Rows (train)": 37932,
+      "Cancelled %": 0.0,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "assigned_room_type",
+      "Condition": "= reserved type",
+      "Rows (train)": 44450,
+      "Cancelled %": 31.541057367829023,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "assigned_room_type",
+      "Condition": "differs from reserved",
+      "Rows (train)": 7886,
+      "Cancelled %": 4.8693887902612225,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "required_car_parking_spaces",
+      "Condition": "= 0",
+      "Rows (train)": 48020,
+      "Cancelled %": 29.995835068721366,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "required_car_parking_spaces",
+      "Condition": "> 0",
+      "Rows (train)": 4316,
+      "Cancelled %": 0.0,
+      "Decision": "excluded"
+    },
+    {
+      "Predictor": "deposit_type",
+      "Condition": "= Non Refund",
+      "Rows (train)": 606,
+      "Cancelled %": 95.54455445544554,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "deposit_type",
+      "Condition": "= No Deposit",
+      "Rows (train)": 51666,
+      "Cancelled %": 26.725506135563037,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "country",
+      "Condition": "= PRT",
+      "Rows (train)": 16409,
+      "Cancelled %": 35.84618197330733,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "country",
+      "Condition": "other",
+      "Rows (train)": 35652,
+      "Cancelled %": 23.864018848872433,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "booking_changes",
+      "Condition": "= 0",
+      "Rows (train)": 42818,
+      "Cancelled %": 30.15087112896445,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "booking_changes",
+      "Condition": "> 0",
+      "Rows (train)": 9518,
+      "Cancelled %": 15.696574910695524,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "days_in_waiting_list",
+      "Condition": "> 0",
+      "Rows (train)": 497,
+      "Cancelled %": 35.2112676056338,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "total_of_special_requests",
+      "Condition": "= 0",
+      "Rows (train)": 26217,
+      "Cancelled %": 33.16931761833924,
+      "Decision": "kept, flagged"
+    },
+    {
+      "Predictor": "total_of_special_requests",
+      "Condition": "> 0",
+      "Rows (train)": 26119,
+      "Cancelled %": 21.85382288755312,
+      "Decision": "kept, flagged"
+    }
+  ],
+  "conflicting_labels_train": {
+    "groups_with_both_labels": 120,
+    "rows_in_those_groups": 282,
+    "train_rows": 52336
+  },
+  "dataset": {
+    "raw_rows": 119390,
+    "raw_columns": 32,
+    "clean_rows": 87228,
+    "n_numeric_features": 15,
+    "n_categorical_features": 11,
+    "excluded_leakage": [
+      "reservation_status",
+      "reservation_status_date",
+      "assigned_room_type",
+      "required_car_parking_spaces"
+    ],
+    "excluded_other": [
+      "arrival_date_year"
+    ]
+  },
+  "partitions": [
+    {
+      "Partition": "train",
+      "Rows": 52336,
+      "Share %": 59.99908286330078,
+      "Cancelled": 14404,
+      "Cancelled %": 27.522164475695504,
+      "Deviation (pp)": -0.0011078680473286528
+    },
+    {
+      "Partition": "val",
+      "Rows": 17446,
+      "Share %": 20.00045856834961,
+      "Cancelled": 4802,
+      "Cancelled %": 27.52493408231113,
+      "Deviation (pp)": 0.00166173856829821
+    },
+    {
+      "Partition": "test",
+      "Rows": 17446,
+      "Share %": 20.00045856834961,
+      "Cancelled": 4802,
+      "Cancelled %": 27.52493408231113,
+      "Deviation (pp)": 0.00166173856829821
+    },
+    {
+      "Partition": "all",
+      "Rows": 87228,
+      "Share %": 100.0,
+      "Cancelled": 24008,
+      "Cancelled %": 27.523272343742832,
+      "Deviation (pp)": 0.0
+    }
+  ],
+  "split_simulation_val": [
+    {
+      "Regime": "full",
+      "Sampling": "random",
+      "Quantity": "target",
+      "Mean |dev| (pp)": 0.24371395000509438,
+      "95th pct (pp)": 0.6211218400754472,
+      "Max (pp)": 1.4886512271545027
+    },
+    {
+      "Regime": "full",
+      "Sampling": "random",
+      "Quantity": "Non Refund share",
+      "Mean |dev| (pp)": 0.06027797421882792,
+      "95th pct (pp)": 0.1352473039448271,
+      "Max (pp)": 0.24988676284658107
+    },
+    {
+      "Regime": "full",
+      "Sampling": "stratified",
+      "Quantity": "target",
+      "Mean |dev| (pp)": 0.00166173856829821,
+      "95th pct (pp)": 0.00166173856829821,
+      "Max (pp)": 0.00166173856829821
+    },
+    {
+      "Regime": "full",
+      "Sampling": "stratified",
+      "Quantity": "Non Refund share",
+      "Mean |dev| (pp)": 0.05934284332490052,
+      "95th pct (pp)": 0.14097927688991474,
+      "Max (pp)": 0.2384228169564056
+    },
+    {
+      "Regime": "n=500",
+      "Sampling": "random",
+      "Quantity": "target",
+      "Mean |dev| (pp)": 3.0742,
+      "95th pct (pp)": 7.600000000000001,
+      "Max (pp)": 12.4
+    },
+    {
+      "Regime": "n=500",
+      "Sampling": "random",
+      "Quantity": "Non Refund share",
+      "Mean |dev| (pp)": 0.7822,
+      "95th pct (pp)": 1.8000000000000003,
+      "Max (pp)": 5.0
+    },
+    {
+      "Regime": "n=500",
+      "Sampling": "stratified",
+      "Quantity": "target",
+      "Mean |dev| (pp)": 0.27940000000000004,
+      "95th pct (pp)": 0.6000000000000005,
+      "Max (pp)": 0.6000000000000005
+    },
+    {
+      "Regime": "n=500",
+      "Sampling": "stratified",
+      "Quantity": "Non Refund share",
+      "Mean |dev| (pp)": 0.769,
+      "95th pct (pp)": 1.7999999999999998,
+      "Max (pp)": 3.4000000000000004
+    }
+  ],
+  "encoding": {
+    "onehot_output_dim": 266,
+    "unseen_val_rows_total": 74
+  },
+  "duplicate_leak": {
+    "train_rows_with_duplicates_kept": 71641,
+    "mean_share_of_eval_fold_rows_with_copy_in_fit_folds": 0.3198448488906642
+  },
+  "leakage_demo": [
+    {
+      "Procedure": "A. Baseline pipeline",
+      "Validity": "VALID",
+      "Model": "LogReg",
+      "CV Macro-F1": 0.7043399437708027,
+      "CV sd": 0.005974374734985722,
+      "Val Macro-F1": 0.7094563872519957,
+      "CV Accuracy": 0.7885202539312465,
+      "Val Accuracy": 0.791700103175513,
+      "CV - Val (Macro-F1)": -0.005116443481193
+    },
+    {
+      "Procedure": "A'. + reservation_status (target-derived)",
+      "Validity": "INVALID",
+      "Model": "LogReg",
+      "CV Macro-F1": 1.0,
+      "CV sd": 0.0,
+      "Val Macro-F1": 1.0,
+      "CV Accuracy": 1.0,
+      "Val Accuracy": 1.0,
+      "CV - Val (Macro-F1)": 0.0
+    },
+    {
+      "Procedure": "B. Scale + select k=30 inside CV",
+      "Validity": "VALID",
+      "Model": "LogReg",
+      "CV Macro-F1": 0.6804125089500894,
+      "CV sd": 0.005176082732380485,
+      "Val Macro-F1": 0.6844494369865555,
+      "CV Accuracy": 0.7758521304232576,
+      "Val Accuracy": 0.7781153272956551,
+      "CV - Val (Macro-F1)": -0.004036928036466048
+    },
+    {
+      "Procedure": "B'. Scale + select k=30 on all rows first",
+      "Validity": "INVALID",
+      "Model": "LogReg",
+      "CV Macro-F1": 0.6803782345029187,
+      "CV sd": 0.005262300473552699,
+      "Val Macro-F1": 0.6844494369865555,
+      "CV Accuracy": 0.7757948074080669,
+      "Val Accuracy": 0.7781153272956551,
+      "CV - Val (Macro-F1)": -0.004071202483636793
+    },
+    {
+      "Procedure": "C. Target encoding cross-fitted in-fold",
+      "Validity": "VALID",
+      "Model": "Tree (leaf>=20)",
+      "CV Macro-F1": 0.7293906219852172,
+      "CV sd": 0.0064472291618205444,
+      "Val Macro-F1": 0.7423130566628175,
+      "CV Accuracy": 0.7939466848499857,
+      "Val Accuracy": 0.8012724979938095,
+      "CV - Val (Macro-F1)": -0.012922434677600347
+    },
+    {
+      "Procedure": "C'. Target mean encoding on all rows first",
+      "Validity": "INVALID",
+      "Model": "Tree (leaf>=20)",
+      "CV Macro-F1": 0.7388558310808715,
+      "CV sd": 0.008318510456497416,
+      "Val Macro-F1": 0.7413702700724509,
+      "CV Accuracy": 0.8011118737386663,
+      "Val Accuracy": 0.8025908517711796,
+      "CV - Val (Macro-F1)": -0.0025144389915794374
+    },
+    {
+      "Procedure": "D. Duplicates kept, grouped folds",
+      "Validity": "VALID",
+      "Model": "Tree (unpruned)",
+      "CV Macro-F1": 0.7110760723939242,
+      "CV sd": 0.005476131759491317,
+      "Val Macro-F1": 0.7077968449136467,
+      "CV Accuracy": 0.7677123244452363,
+      "Val Accuracy": 0.7635561160151324,
+      "CV - Val (Macro-F1)": 0.0032792274802775356
+    },
+    {
+      "Procedure": "D'. Duplicates kept, ordinary folds",
+      "Validity": "INVALID",
+      "Model": "Tree (unpruned)",
+      "CV Macro-F1": 0.7750458350854602,
+      "CV sd": 0.005138437733430212,
+      "Val Macro-F1": 0.7077968449136467,
+      "CV Accuracy": 0.8092852034816863,
+      "Val Accuracy": 0.7635561160151324,
+      "CV - Val (Macro-F1)": 0.06724899017181352
+    }
+  ],
+  "temporal_check": [
+    {
+      "Holdout": "random 80/20 of train",
+      "Fit rows": 41868,
+      "Eval rows": 10468,
+      "Eval period": "2015-07 to 2017-08",
+      "Eval cancelled %": 27.521971723347345,
+      "Macro-F1": 0.6992508316937227,
+      "Accuracy": 0.7839128773404662
+    },
+    {
+      "Holdout": "temporal: earliest 80% -> latest 20%",
+      "Fit rows": 41868,
+      "Eval rows": 10468,
+      "Eval period": "2017-05 to 2017-08",
+      "Eval cancelled %": 34.78219335116546,
+      "Macro-F1": 0.6844287719853216,
+      "Accuracy": 0.7443637753152464
+    }
+  ],
+  "runtime_seconds": 35.9
+}

@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Best decision tree per split criterion over 280 configurations (5-fold CV on the training partition). Leaves and depth: tree refitted on the training partition. Entropy and log loss are the same criterion in scikit-learn. F1: Macro-F1; min leaf: min\_samples\_leaf; Train: mean score on the fitting folds.}
+\label{tab:q4_tree_criteria}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Criterion & max\_depth & min leaf & ccp\_alpha & CV F1 & sd & Train F1 & Leaves & Depth \\
+\midrule
+entropy & 12 & 5 & 0.0001 & 0.7505 & 0.0100 & 0.7770 & 396 & 12 \\
+gini & 20 & 5 & 0.0001 & 0.7491 & 0.0092 & 0.7791 & 219 & 19 \\
+\bottomrule
+\end{tabular}
+\end{table}

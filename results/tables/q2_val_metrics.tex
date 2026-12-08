@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validation metrics of the selected configurations (refitted on the training partition, threshold 0.5). ROC-AUC and PR-AUC use p(cancelled).}
+\label{tab:q2_val_metrics}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Accuracy & Balanced acc. & Macro-F1 & ROC-AUC & PR-AUC (AP) \\
+\midrule
+Dummy & 0.7248 & 0.5000 & 0.4202 & 0.5000 & 0.2752 \\
+LogReg & 0.7478 & 0.7531 & 0.7177 & 0.8319 & 0.6433 \\
+NaiveBayes & 0.7434 & 0.7133 & 0.6980 & 0.7927 & 0.6161 \\
+kNN & 0.7981 & 0.7030 & 0.7203 & 0.8234 & 0.6582 \\
+\bottomrule
+\end{tabular}
+\end{table}

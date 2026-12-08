@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Categorical encoding fitted on the training partition (min. frequency 20). Unseen validation levels are routed to the infrequent column.}
+\label{tab:q1_unknown_categories}
+\begin{tabular}{lrrrrr}
+\toprule
+Column & Levels (train) & Infrequent & One-hot cols & Unseen (val) & Val rows unseen \\
+\midrule
+hotel & 2 & 0 & 2 & 0 & 0 \\
+arrival\_date\_month & 12 & 0 & 12 & 0 & 0 \\
+meal & 4 & 0 & 4 & 0 & 0 \\
+country & 162 & 98 & 65 & 12 & 13 \\
+market\_segment & 7 & 0 & 7 & 1 & 1 \\
+distribution\_channel & 5 & 1 & 5 & 0 & 0 \\
+reserved\_room\_type & 9 & 1 & 9 & 0 & 0 \\
+deposit\_type & 3 & 0 & 3 & 0 & 0 \\
+agent & 302 & 197 & 106 & 17 & 18 \\
+company & 290 & 257 & 34 & 36 & 42 \\
+customer\_type & 4 & 0 & 4 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
